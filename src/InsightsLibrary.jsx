@@ -41,11 +41,20 @@ import outputWithStudies from './assets/output-with-studies.png';
 import outputWithoutStudies from './assets/output-without-studies.png';
 import control1 from './assets/control-1.png';
 import artifactsFrame from './assets/artifacts-frame.png';
+import iconEye from './assets/icon-eye.svg';
+import iconSliders from './assets/icon-sliders.svg';
+import iconHammer from './assets/icon-hammer.svg';
+import iconLab from './assets/icon-lab.svg';
+import iconPencilSparkle from './assets/icon-pencil-sparkle.svg';
+import iconCode from './assets/icon-code.svg';
 import lockedCards from './assets/locked-cards.png';
 import lockedCardsFinal from './assets/locked-cards-final.png';
 import vibratingCard from './assets/vibrating-card.webm';
 import pogoLogoNew from './assets/pogo-logo-new.png';
 import theBrief from './assets/the-brief.png';
+import fact1 from './assets/fact-1.png';
+import fact2 from './assets/fact-2.png';
+import fact3 from './assets/fact-3.png';
 
 const btnStyle = {
   width: '32px',
@@ -467,8 +476,18 @@ export default function InsightsLibrary({ inDrawer = false }) {
           </div>
 
           {/* Problem canvas */}
-          <div style={{ marginTop: '20px', width: '100%', overflow: 'hidden', backgroundColor: '#FFFFFF', border: '1px solid #E5E5E5', boxSizing: 'border-box' }}>
+          <div style={{ marginTop: '20px', width: '100%', overflow: 'hidden', backgroundColor: '#FFFFFF', border: '1px solid rgba(229, 229, 229, 0.5)', boxSizing: 'border-box' }}>
             <img src={theBrief} alt="" style={{ width: '100%', height: 'auto', display: 'block' }} />
+          </div>
+
+          <p className="new-hero-body" style={{ margin: '20px 0 0', lineHeight: 1.7, color: '#8C8C8C', fontSize: '17px' }}>
+            Pogo was <span style={{ color: '#1a1a1a' }}>growing exponentially</span>: as shopping and purchase data from B2C users increased, we could supply <span style={{ color: '#1a1a1a' }}>more studies and interviews</span> to B2B enterprises.
+          </p>
+
+          <div style={{ marginTop: '12px', display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px' }}>
+            {[fact1, fact2, fact3].map((src) => (
+              <img key={src} src={src} alt="" style={{ width: '100%', height: 'auto', display: 'block' }} />
+            ))}
           </div>
 
           {/* Problem statements */}
@@ -675,6 +694,11 @@ export default function InsightsLibrary({ inDrawer = false }) {
             <img src={designTask2} alt="" style={{ width: '100%', height: 'auto', display: 'block' }} />
           </div>
 
+          <h2 className="moving-out-title" style={{ color: '#000', margin: '48px 0 0', fontSize: '24px' }}>A persistent side rail for quick discovery</h2>
+          <p className="new-hero-body" style={{ margin: '10px 0 0', lineHeight: 1.7, color: '#8C8C8C', fontSize: '17px' }}>
+            We expanded beyond traditional filters, and I opted for a <span style={{ color: '#1a1a1a' }}>persistent side rail</span> that takes users straight to a study category in their library. <span style={{ color: '#1a1a1a' }}>Categories and brands</span> are the first decision point because they match how clients frame a question: the market they are in, or the company they care about. Starting there narrows thousands of studies in one click.
+          </p>
+
           {/* Nav carousel */}
           {(() => {
             const navSlides = [navIteration1, navIteration2];
@@ -814,7 +838,10 @@ export default function InsightsLibrary({ inDrawer = false }) {
             </p>
           </div>
 
-          <h3 className="moving-out-title" style={{ color: '#000', margin: '40px 0 0', fontSize: '18px' }}>Transparency</h3>
+          <div style={{ width: '48px', height: '48px', marginTop: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1.5px solid #EFEFEF', borderRadius: '12px', boxSizing: 'border-box', backgroundColor: '#FFFFFF' }}>
+            <img src={iconEye} alt="" style={{ display: 'block' }} />
+          </div>
+          <h3 className="moving-out-title" style={{ color: '#000', margin: '10px 0 0', fontSize: '18px' }}>Transparency</h3>
           <p className="new-hero-body" style={{ margin: '8px 0 0', color: '#8C8C8C', lineHeight: 1.7, fontSize: '17px' }}>The context needed to be obvious. When studies are attached, a <span style={{ color: '#1a1a1a' }}>banner connects to the input</span> showing the Insights Library and <span style={{ color: '#1a1a1a' }}>how many studies are in scope</span>. Without studies, the banner disappears, so clients can tell at a glance whether an answer comes from <span style={{ color: '#1a1a1a' }}>their own research</span> or from the agent alone.</p>
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginTop: '20px' }}>
@@ -874,7 +901,10 @@ export default function InsightsLibrary({ inDrawer = false }) {
             <span style={{ fontStyle: 'normal', fontWeight: 300 }}>One of my first explorations of a more playful CTA and landing for users, adding a bit of my own playful touch into the product.</span>
           </p>
 
-          <h3 className="moving-out-title" style={{ color: '#000', margin: '40px 0 0', fontSize: '18px' }}>Control</h3>
+          <div style={{ width: '48px', height: '48px', marginTop: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1.5px solid #EFEFEF', borderRadius: '12px', boxSizing: 'border-box', backgroundColor: '#FFFFFF' }}>
+            <img src={iconSliders} alt="" style={{ display: 'block' }} />
+          </div>
+          <h3 className="moving-out-title" style={{ color: '#000', margin: '10px 0 0', fontSize: '18px' }}>Control</h3>
           <p className="new-hero-body" style={{ margin: '8px 0 0', color: '#8C8C8C', lineHeight: 1.7, fontSize: '17px' }}>We also had to design around <span style={{ color: '#1a1a1a' }}>what the agent has access to</span> in special cases, so users stayed in control of its reach. That meant building a <span style={{ color: '#1a1a1a' }}>human in the loop</span> moment into the agent's thinking, where it stops and asks before going further.</p>
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', columnGap: '16px', marginTop: '20px' }}>
@@ -907,7 +937,10 @@ export default function InsightsLibrary({ inDrawer = false }) {
             </p>
           </div>
 
-          <h3 className="moving-out-title" style={{ color: '#000', margin: '40px 0 0', fontSize: '18px' }}>Functionality</h3>
+          <div style={{ width: '48px', height: '48px', marginTop: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1.5px solid #EFEFEF', borderRadius: '12px', boxSizing: 'border-box', backgroundColor: '#FFFFFF' }}>
+            <img src={iconHammer} alt="" style={{ display: 'block' }} />
+          </div>
+          <h3 className="moving-out-title" style={{ color: '#000', margin: '10px 0 0', fontSize: '18px' }}>Functionality</h3>
           <p className="new-hero-body" style={{ margin: '10px 0 0', lineHeight: 1.7, color: '#8C8C8C', fontSize: '17px' }}>
             Beyond answering questions, the agent needed to <span style={{ color: '#1a1a1a' }}>do useful work</span> with what it found, so the answers could turn into something users can act on.
           </p>
@@ -1001,6 +1034,7 @@ export default function InsightsLibrary({ inDrawer = false }) {
           </p>
 
           <div style={{ marginTop: '56px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+            <span style={{ fontFamily: "'TWK Lausanne', 'ABC Diatype', 'Inter', sans-serif", fontSize: '17px', fontWeight: 300, color: '#8C8C8C' }}>Shipping Designs</span>
             <h2 className="moving-out-title" style={{ color: '#000', margin: 0, fontSize: '24px' }}>Migrating my explorations into the platform</h2>
             <p className="new-hero-body" style={{ margin: 0, lineHeight: 1.7, color: '#8C8C8C', fontSize: '17px' }}>
               The final concept for Ask Pogo within the Insights Library became the foundation for how we <span style={{ color: '#1a1a1a' }}>migrated it into a feature used across the entire product</span>.
@@ -1036,14 +1070,23 @@ export default function InsightsLibrary({ inDrawer = false }) {
               <LaunchPost />
               <div style={{ display: 'flex', flexDirection: 'column', gap: '24px', paddingTop: '10px' }}>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  <div style={{ width: '48px', height: '48px', marginBottom: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1.5px solid #EFEFEF', borderRadius: '12px', boxSizing: 'border-box', backgroundColor: '#FFFFFF' }}>
+                    <img src={iconLab} alt="" style={{ display: 'block' }} />
+                  </div>
                   <h3 className="moving-out-title" style={{ color: '#000', margin: 0, fontSize: '18px' }}>Design with research in mind</h3>
                   <p className="new-hero-body" style={{ margin: 0, lineHeight: 1.7, color: '#8C8C8C', fontSize: '17px' }}>Many early iterations were validated by patterns that already worked in other products, which helped me justify decisions early on.</p>
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  <div style={{ width: '48px', height: '48px', marginBottom: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1.5px solid #EFEFEF', borderRadius: '12px', boxSizing: 'border-box', backgroundColor: '#FFFFFF' }}>
+                    <img src={iconPencilSparkle} alt="" style={{ display: 'block' }} />
+                  </div>
                   <h3 className="moving-out-title" style={{ color: '#000', margin: 0, fontSize: '18px' }}>Own what you work on</h3>
                   <p className="new-hero-body" style={{ margin: 0, lineHeight: 1.7, color: '#8C8C8C', fontSize: '17px' }}>Insights Library was one of 7 projects from my Pogo internship. Owning it from start to finish let me watch it grow into a product used by hundreds of enterprises.</p>
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  <div style={{ width: '48px', height: '48px', marginBottom: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1.5px solid #EFEFEF', borderRadius: '12px', boxSizing: 'border-box', backgroundColor: '#FFFFFF' }}>
+                    <img src={iconCode} alt="" style={{ display: 'block' }} />
+                  </div>
                   <h3 className="moving-out-title" style={{ color: '#000', margin: 0, fontSize: '18px' }}>Know when to design in code</h3>
                   <p className="new-hero-body" style={{ margin: 0, lineHeight: 1.7, color: '#8C8C8C', fontSize: '17px' }}>Sometimes code saves a lot of time. I could change things quickly and convey interactions far more clearly.</p>
                 </div>
