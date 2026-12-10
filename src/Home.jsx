@@ -1,9 +1,11 @@
 // Home.jsx
 import './App.css';
 import '@fontsource/geist-mono/300.css';
-import '@fontsource-variable/geist';
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import TopoMap from './TopoMap';
+import { Watcher } from './EyeTracker';
+import ChatGPTFullCaseStudy from './ChatGPTFullCaseStudy';
+import InsightsLibrary from './InsightsLibrary';
 import { createPortal } from 'react-dom';
 import { useNavigate, Link, useLocation } from 'react-router-dom';
 import craftWalkthrough from './assets/craft-walkthrough.mp4';
@@ -38,6 +40,9 @@ import firstMockup from './assets/first-mockup-il.png';
 import comprehensiveSearch from './assets/comprehensive-search-il.png';
 import aiChat from './assets/ai-chat-il.png';
 import addStudyAnimation from './assets/add-study-animation.webm';
+import insightsLibraryAnimation from './assets/insights-library-animation.mp4';
+import insightsLibraryCover from './assets/insights-library-cover.png';
+import openaiProjectPreview from './assets/openai-project-preview.png';
 import journeyVideo from './assets/journey-video.webm';
 import monadicVideo from './assets/monadic-video.webm';
 import screenerVideo from './assets/screener-video.webm';
@@ -63,6 +68,9 @@ import pencilSparkleIcon from './assets/pencil-sparkle-figma.svg';
 import copyFigmaIcon from './assets/copy-figma.svg';
 import arrowUpRightFigmaIcon from './assets/arrow-upright-figma.svg';
 import warpedGridBg from './assets/warped-grid-transparent-2.png';
+import pogoCards from './assets/pogo-cards-depth-4k.png';
+import { ParticlesBackground } from './ParticlesBackground';
+import { Carousel } from './Carousel';
 
 
 const POGO_VIDEOS = [journeyVideo, monadicVideo, screenerVideo];
@@ -493,6 +501,32 @@ function AboutPhoto({ src, alt, onMouseEnter, onMouseLeave, onMouseMove, onClick
   );
 }
 
+function DrawerHandle({ onClose, setHoverCard }) {
+  const [hovered, setHovered] = useState(false);
+  const dragStart = useRef(null);
+
+  return (
+    <div
+      style={{ position: 'sticky', top: 0, zIndex: 2, display: 'flex', justifyContent: 'center', padding: '14px 0 8px', cursor: 'grab', background: '#fff', borderRadius: '36px 36px 0 0' }}
+      onMouseEnter={(e) => { setHovered(true); setHoverCard({ label: 'drawer-handle', x: e.clientX, y: e.clientY }); }}
+      onMouseMove={(e) => { if (hovered) setHoverCard(prev => prev ? { ...prev, x: e.clientX, y: e.clientY } : null); }}
+      onMouseLeave={() => { setHovered(false); setHoverCard(null); dragStart.current = null; }}
+      onPointerDown={(e) => { dragStart.current = e.clientY; e.currentTarget.setPointerCapture(e.pointerId); }}
+      onPointerMove={(e) => {
+        if (dragStart.current === null) return;
+        if (e.clientY - dragStart.current > 80) { dragStart.current = null; onClose(); }
+      }}
+      onPointerUp={(e) => {
+        const delta = dragStart.current !== null ? e.clientY - dragStart.current : 999;
+        dragStart.current = null;
+        if (delta < 10) onClose();
+      }}
+    >
+      <div style={{ width: 36, height: 6, borderRadius: 999, background: hovered ? 'rgba(0,0,0,0.32)' : 'rgba(0,0,0,0.18)', transition: 'background 0.2s ease' }} />
+    </div>
+  );
+}
+
 function Home() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -500,6 +534,7 @@ function Home() {
   const workSectionRef = useRef(null);
   const rightPanelRef = useRef(null);
   const leftPanelRef = useRef(null);
+  const tabContentRef = useRef(null);
   const [activeTab, setActiveTab] = useState('work');
   const tabRefs = useRef({});
   const [tabIndicator, setTabIndicator] = useState({ left: 0, width: 0 });
@@ -512,6 +547,40 @@ function Home() {
   const [homeCardPos, setHomeCardPos] = useState({ x: 0, y: 0 });
   const [hoveredCardLink, setHoveredCardLink] = useState(null);
   const [emailCopied, setEmailCopied] = useState(false);
+  const [projectCursor, setProjectCursor] = useState({ visible: false, x: 0, y: 0 });
+  const [drawerOpen, setDrawerOpen] = useState(null); // 'chatgpt' | 'insights-library'
+  const [drawerClosing, setDrawerClosing] = useState(false);
+  const [drawerEntering, setDrawerEntering] = useState(false);
+  const [drawerScrollProgress, setDrawerScrollProgress] = useState(0);
+  const [hoveredScrubBar, setHoveredScrubBar] = useState(null);
+  const drawerScrollRef = useRef(null);
+
+  const openDrawer = (key) => {
+    setDrawerOpen(key);
+    setDrawerClosing(false);
+    setDrawerEntering(true);
+    setTimeout(() => setDrawerEntering(false), 60);
+  };
+  const closeDrawer = () => {
+    setDrawerClosing(true);
+    setDrawerScrollProgress(0);
+    if (drawerScrollRef.current) drawerScrollRef.current.scrollTop = 0;
+    setTimeout(() => { setDrawerOpen(null); setDrawerClosing(false); }, 650);
+  };
+
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const onKey = (e) => { if (e.key === 'Escape') closeDrawer(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [drawerOpen]);
+
+  const handleProjectCursorMove = (e) => {
+    setProjectCursor({ visible: true, x: e.clientX, y: e.clientY });
+  };
+  const handleProjectCursorLeave = () => {
+    setProjectCursor(c => ({ ...c, visible: false }));
+  };
 
   const handleCopyEmail = () => {
     navigator.clipboard.writeText('ng545@cornell.edu').then(() => {
@@ -560,6 +629,14 @@ function Home() {
   useLayoutEffect(() => {
     const el = tabRefs.current[activeTab];
     if (el) setTabIndicator({ left: el.offsetLeft, width: el.offsetWidth });
+  }, [activeTab]);
+
+  useEffect(() => {
+    const el = tabContentRef.current;
+    if (!el) return;
+    el.style.animation = 'none';
+    void el.offsetWidth;
+    el.style.animation = '';
   }, [activeTab]);
   const [hoverCard, setHoverCard] = useState(null); // { label, x, y }
   const [nyTime, setNyTime] = useState('');
@@ -655,7 +732,7 @@ function Home() {
   }, []);
 
   useEffect(() => {
-    document.body.style.overflow = 'hidden';
+    document.body.style.overflow = '';
     return () => { document.body.style.overflow = ''; };
   }, []);
 
@@ -704,6 +781,27 @@ function Home() {
         />,
         document.body
       )}
+      {projectCursor.visible && createPortal(
+        <div style={{
+          position: 'fixed',
+          left: projectCursor.x + 16,
+          top: projectCursor.y + 16,
+          pointerEvents: 'none',
+          zIndex: 99999,
+          backgroundColor: '#EFEFEF',
+          padding: '4px 8px',
+          fontFamily: "'Geist Mono', monospace",
+          fontSize: '14px',
+          fontWeight: 400,
+          color: '#555555',
+          textTransform: 'uppercase',
+          letterSpacing: '0.04em',
+          whiteSpace: 'nowrap',
+        }}>
+          VIEW
+        </div>,
+        document.body
+      )}
       {hoverCard && createPortal(
         <div style={{
           position: 'fixed',
@@ -725,12 +823,140 @@ function Home() {
           transition: 'transform 0.4s cubic-bezier(0.22, 1, 0.36, 1)',
           transformOrigin: 'top center',
         }}>
-          {hoverCard.label === 'pogo' ? 'Spring 2026' : hoverCard.label === 'cisco' ? 'Summer 2026' : hoverCard.label === 'cornell1' ? 'SUNSHINE AND RAINBOWS' : hoverCard.label === 'cornell2' ? '<3' : hoverCard.label === 'miami1' ? 'MIAMI BEACH' : hoverCard.label === 'miami3' ? 'MID-BLINK' : hoverCard.label === 'card-email' ? 'COPY EMAIL' : hoverCard.label === 'card-email-copied' ? 'EMAIL COPIED' : hoverCard.label === 'card-linkedin' ? 'LINKEDIN' : hoverCard.label === 'card-x' ? 'X' : hoverCard.label === 'business-card' ? 'CLICK TO OPEN' : hoverCard.label === 'cornell' ? 'GO BIG RED' : 'Yep That\'s Me!'}
+          {hoverCard.label === 'drawer-handle' ? 'DRAG DOWN TO CLOSE' : hoverCard.label === 'gartner' ? 'Summer 2027' : hoverCard.label === 'pogo' ? 'Spring 2026' : hoverCard.label === 'cisco' ? 'Summer 2026' : hoverCard.label === 'cornell1' ? 'SUNSHINE AND RAINBOWS' : hoverCard.label === 'cornell2' ? '<3' : hoverCard.label === 'miami1' ? 'MIAMI BEACH' : hoverCard.label === 'miami3' ? 'MID-BLINK' : hoverCard.label === 'card-email' ? 'COPY EMAIL' : hoverCard.label === 'card-email-copied' ? 'EMAIL COPIED' : hoverCard.label === 'card-linkedin' ? 'LINKEDIN' : hoverCard.label === 'card-x' ? 'X' : hoverCard.label === 'business-card' ? 'CLICK TO OPEN' : hoverCard.label === 'cornell' ? 'GO BIG RED' : 'Yep That\'s Me!'}
+        </div>,
+        document.body
+      )}
+      {createPortal(
+        <div
+          onClick={(e) => { if ((drawerOpen || drawerClosing) && e.target === e.currentTarget) closeDrawer(); }}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 10000,
+            backgroundColor: (drawerOpen && !drawerClosing && !drawerEntering) ? 'rgba(0,0,0,0.45)' : 'rgba(0,0,0,0)',
+            transition: 'background-color 0.65s cubic-bezier(0.16,1,0.3,1)',
+            display: 'flex',
+            alignItems: 'flex-end',
+            justifyContent: 'center',
+            pointerEvents: (drawerOpen || drawerClosing) ? 'auto' : 'none',
+          }}
+        >
+          <div
+            ref={drawerScrollRef}
+            onScroll={(e) => {
+              const el = e.currentTarget;
+              const pct = el.scrollHeight === el.clientHeight ? 0 : el.scrollTop / (el.scrollHeight - el.clientHeight);
+              setDrawerScrollProgress(pct);
+            }}
+            style={{
+            width: '1280px',
+            maxWidth: '96vw',
+            maxHeight: '94vh',
+            overflowY: 'auto',
+            background: '#fff',
+            borderRadius: '36px 36px 0 0',
+            transform: (drawerOpen && !drawerClosing && !drawerEntering) ? 'translateY(0) translateZ(0)' : 'translateY(100%) translateZ(0)',
+            transition: 'transform 0.65s cubic-bezier(0.16,1,0.3,1)',
+            position: 'relative',
+            scrollbarWidth: 'none',
+            willChange: 'transform',
+          }}>
+            <DrawerHandle onClose={closeDrawer} setHoverCard={setHoverCard} />
+            <div style={{ maxWidth: '1020px', margin: '0 auto', width: '100%' }}>
+              <div style={{ display: drawerOpen === 'chatgpt' ? 'block' : 'none' }}><ChatGPTFullCaseStudy inDrawer /></div>
+              <div style={{ display: drawerOpen === 'insights-library' ? 'block' : 'none' }}><InsightsLibrary inDrawer /></div>
+              <div style={{ display: drawerOpen === 'cut-your-cards' ? 'block' : 'none' }}>
+                <div style={{ padding: '24px 36px 64px' }}>
+                  <div style={{ width: '100%', borderRadius: '24px', overflow: 'hidden' }}>
+                    <video src="/cut-your-cards.mp4" autoPlay muted loop playsInline style={{ width: '100%', display: 'block' }} />
+                  </div>
+                  <div style={{ marginTop: '32px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                    <h1 style={{ margin: 0, fontFamily: "'TWK Lausanne', 'ABC Diatype', 'Inter', sans-serif", fontWeight: 300, fontSize: '32px', color: '#1a1a1a', letterSpacing: '-0.01em' }}>Cut your Cards</h1>
+                    <p style={{ margin: 0, fontFamily: "'TWK Lausanne', 'ABC Diatype', 'Inter', sans-serif", fontWeight: 300, fontSize: '17px', color: '#8C8C8C', lineHeight: 1.6 }}>A concept exploring fluid, satisfying card interactions through physics-driven cutting and dealing gestures.</p>
+                    <p style={{ margin: '8px 0 0', fontFamily: "'TWK Lausanne', 'ABC Diatype', 'Inter', sans-serif", fontWeight: 300, fontSize: '15px', color: '#999999' }}><span>Concept</span><span style={{ color: '#dddddd' }}>&nbsp;&nbsp;/&nbsp;&nbsp;</span><span>Interaction</span><span style={{ color: '#dddddd' }}>&nbsp;&nbsp;/&nbsp;&nbsp;</span><span>Motion</span></p>
+                  </div>
+                </div>
+              </div>
+              <div style={{ display: drawerOpen === 'isometric-cards' ? 'block' : 'none' }}>
+                <div style={{ padding: '24px 36px 64px' }}>
+                  <div style={{ width: '100%', borderRadius: '24px', overflow: 'hidden' }}>
+                    <video src="/minimalist-cards.mp4" autoPlay muted loop playsInline style={{ width: '100%', display: 'block' }} />
+                  </div>
+                  <div style={{ marginTop: '32px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                    <h1 style={{ margin: 0, fontFamily: "'TWK Lausanne', 'ABC Diatype', 'Inter', sans-serif", fontWeight: 300, fontSize: '32px', color: '#1a1a1a', letterSpacing: '-0.01em' }}>Skeuomorphic Cards</h1>
+                    <p style={{ margin: 0, fontFamily: "'TWK Lausanne', 'ABC Diatype', 'Inter', sans-serif", fontWeight: 300, fontSize: '17px', color: '#8C8C8C', lineHeight: 1.6 }}>A concept exploring depth and physicality in card UI through isometric perspective and skeuomorphic interaction patterns.</p>
+                    <p style={{ margin: '8px 0 0', fontFamily: "'TWK Lausanne', 'ABC Diatype', 'Inter', sans-serif", fontWeight: 300, fontSize: '15px', color: '#999999' }}><span>Concept</span><span style={{ color: '#dddddd' }}>&nbsp;&nbsp;/&nbsp;&nbsp;</span><span>Interaction</span><span style={{ color: '#dddddd' }}>&nbsp;&nbsp;/&nbsp;&nbsp;</span><span>Skeuomorphism</span></p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          {/* Floating scrubber pill */}
+          {drawerOpen && !drawerClosing && (
+            <div style={{
+              position: 'fixed',
+              bottom: '28px',
+              left: '50%',
+              transform: 'translateX(-50%)',
+              zIndex: 10001,
+              background: 'rgba(18,18,18,0.88)',
+              backdropFilter: 'blur(14px)',
+              WebkitBackdropFilter: 'blur(14px)',
+              borderRadius: '999px',
+              height: '44px',
+              padding: '0 16px',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '10px',
+              boxShadow: '0 6px 28px rgba(0,0,0,0.35)',
+              cursor: 'pointer',
+            }}
+              onClick={(e) => {
+                const track = e.currentTarget.querySelector('[data-scrubber]');
+                if (!track) return;
+                const rect = track.getBoundingClientRect();
+                const pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+                const el = drawerScrollRef.current;
+                if (el) el.scrollTop = pct * (el.scrollHeight - el.clientHeight);
+              }}
+            >
+              <div data-scrubber="true" style={{ position: 'relative', width: '200px', height: '24px', display: 'flex', alignItems: 'center' }}>
+                {Array.from({ length: 36 }).map((_, i) => {
+                  const pct = i / 35;
+                  const isActive = pct <= drawerScrollProgress;
+                  const isHov = hoveredScrubBar !== null && Math.abs(i - hoveredScrubBar) <= 1;
+                  const isTall = i % 4 === 0;
+                  const isMid = i % 2 === 0;
+                  const baseH = isTall ? 18 : isMid ? 15 : 12;
+                  const h = isHov ? baseH + 5 : baseH;
+                  const w = 2.7;
+                  const opacity = isActive || isHov ? 0.95 : 0.28;
+                  return (
+                    <div key={i}
+                      onMouseEnter={() => setHoveredScrubBar(i)}
+                      onMouseLeave={() => setHoveredScrubBar(null)}
+                      style={{
+                        position: 'absolute',
+                        left: `${Math.round(pct * 197)}px`,
+                        bottom: '3px',
+                        width: `${w}px`,
+                        height: `${h}px`,
+                        borderRadius: '1.25px',
+                        background: `rgba(255,255,255,${opacity})`,
+                        transition: 'height 0.15s ease, background 0.1s',
+                        cursor: 'pointer',
+                      }} />
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>,
         document.body
       )}
       <style>{`
-        @keyframes hover-card-in {
+@keyframes hover-card-in {
           from { opacity: 0; transform: scale(0.94); border-radius: 14px; }
           to   { opacity: 1; transform: scale(1);    border-radius: 0px; }
         }
@@ -739,8 +965,8 @@ function Home() {
           to   { opacity: 1; transform: translateY(0); }
         }
         @keyframes home-slide-up {
-          from { opacity: 0; transform: translateY(20px); }
-          to   { opacity: 1; transform: translateY(0); }
+          from { opacity: 0; }
+          to   { opacity: 1; }
         }
         @keyframes home-iframe-settle {
           from { opacity: 0; transform: translateY(-32px); }
@@ -755,13 +981,15 @@ function Home() {
         .home-anim-hero {
           animation: home-slide-up 0.7s cubic-bezier(0.22,1,0.36,1) 0.75s both;
         }
+        .home-anim-projects {
+          animation: home-slide-up 0.7s cubic-bezier(0.22,1,0.36,1) 1.4s both;
+        }
         @keyframes tab-content-in {
           from { opacity: 0; transform: translateY(8px); }
           to   { opacity: 1; transform: translateY(0); }
         }
         .tab-content-anim {
           animation: tab-content-in 0.25s ease both;
-          will-change: opacity, transform;
         }
         .about-photos-scroll::-webkit-scrollbar { display: none; }
         @media (max-width: 768px) {
@@ -770,130 +998,245 @@ function Home() {
           .home-anim-hero { padding: 80px 24px 0 24px !important; }
           .home-right-panel { width: 100% !important; height: 80vw !important; min-height: 400px; max-height: 640px; }
         }
+        .home-eye-tracker .eyt { width: 52px !important; height: 52px !important; }
+        .home-eye-tracker .eyt-body { fill: #2F7BFF !important; }
+        .home-eye-tracker .eyt-eye { fill: #ffffff !important; }
       `}</style>
 
-      {/* Two-column layout: 30% left panel (fixed) | 70% right work panel (scrollable) */}
-      {/* Backdrop blur when business card is open */}
-
-      <div className="home-layout" style={{ display: 'flex', alignItems: 'flex-start', width: '100%', maxWidth: '1440px', margin: '0 auto', height: '100vh', overflow: 'hidden', padding: '0 2%' }}>
-
-        {/* LEFT PANEL — 30%, fixed in place */}
-        <div
-          ref={leftPanelRef}
-          className="home-left-panel"
-          style={{
-          width: '33%',
-          flexShrink: 0,
+      {/* Centered single-column layout */}
+      <div
+        className="home-layout"
+        style={{
+          width: '100%',
+          maxWidth: '1440px',
+          margin: '0 auto',
           height: '100vh',
-          overflowX: 'hidden',
           overflowY: 'auto',
+          overflowX: 'hidden',
           scrollbarWidth: 'none',
           msOverflowStyle: 'none',
+          padding: '0',
           display: 'flex',
           flexDirection: 'column',
-          justifyContent: 'flex-start',
-          position: 'relative',
-        }}>
-          {/* Fixed tab nav at top */}
-          <div style={{ position: 'absolute', top: '110px', left: '58px', zIndex: 2 }}>
-            <div style={{ position: 'relative', display: 'inline-flex' }}>
-              <div style={{
-                position: 'absolute',
-                top: 0, bottom: 0,
-                left: tabIndicator.left,
-                width: tabIndicator.width,
-                background: '#2F7BFF',
-                transition: 'left 0.4s cubic-bezier(0.22, 1, 0.36, 1), width 0.4s cubic-bezier(0.22, 1, 0.36, 1)',
-              }} />
-              {[{ label: 'Work', tab: 'work' }, { label: 'About', tab: 'about' }].map(({ label, tab }) => (
-                <span
-                  key={label}
-                  ref={el => { tabRefs.current[tab] = el; }}
-                  onClick={() => setActiveTab(tab)}
-                  style={{
-                    position: 'relative',
-                    zIndex: 1,
-                    fontFamily: "'TWK Lausanne', 'Geist', ui-sans-serif, system-ui, sans-serif",
-                    fontSize: '15px',
-                    fontWeight: 300,
-                    padding: '7px 10px 3px',
-                    cursor: 'pointer',
-                    color: activeTab === tab ? '#ffffff' : 'rgba(50, 64, 79, 0.4)',
-                    transition: 'color 0.4s cubic-bezier(0.22, 1, 0.36, 1)',
-                    userSelect: 'none',
-                    whiteSpace: 'nowrap',
-                  }}
-                >
-                  {label}
-                </span>
-              ))}
-            </div>
-          </div>
+          alignItems: 'center',
+        }}
+      >
+        {/* Inner content — 55% wide, centered */}
+        <div style={{ width: '55%', maxWidth: '860px', minWidth: '480px', display: 'flex', flexDirection: 'column' }}>
 
-          {/* Hero text + experience */}
-          <div className="home-anim-hero" style={{ padding: '30vh 26px 0 58px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
-            <div key={activeTab} className="tab-content-anim" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+        {/* Carousel — above hero text on about tab; always mounted to avoid remount lag + eager image loading */}
+        <div style={{
+          paddingTop: '130px', paddingBottom: '32px', justifyContent: 'center',
+          ...(activeTab === 'about'
+            ? { display: 'flex' }
+            : { display: 'flex', visibility: 'hidden', pointerEvents: 'none', position: 'absolute', width: 0, height: 0, overflow: 'hidden' })
+        }}>
+          <Carousel />
+        </div>
+
+        {/* Hero text — top, left-justified */}
+        <div className="home-anim-hero" style={{ paddingTop: activeTab === 'work' ? '130px' : '0', paddingBottom: '40px' }}>
+          <div ref={tabContentRef} className="tab-content-anim" style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
             {activeTab === 'work' ? (
               <>
-                <p className="new-hero-body" style={{ margin: 0, lineHeight: 1.7, fontSize: '16px', color: '#777777' }}>
-                  <span onMouseEnter={e => handleLinkEnter(e, 'nitish')} onMouseLeave={handleLinkLeave} onMouseMove={handleLinkMouseMove} style={{ textDecoration: 'none', color: hoverCard?.label === 'nitish' ? '#2F7BFF' : '#AAAAAA', cursor: 'default', transition: 'color 0.15s' }}>Nitish Gannu</span> is a designer who brings the precision of statistics to the pixels of design, with the occasional hike in between.
-                </p>
-                <div className="new-hero-body" style={{ display: 'flex', flexDirection: 'column', gap: 0, fontWeight: 250, fontSize: '16px', color: '#777777', lineHeight: 1.7, margin: 0 }}>
-                  <div>Statistics @ <a href="https://www.cornell.edu/" target="_blank" rel="noreferrer" onMouseEnter={e => handleLinkEnter(e, 'cornell')} onMouseLeave={handleLinkLeave} onMouseMove={handleLinkMouseMove} style={{ textDecoration: 'none', color: hoverCard?.label === 'cornell' ? '#2F7BFF' : '#AAAAAA', transition: 'color 0.15s' }}>Cornell</a></div>
-                  <div>Previously @ <a href="https://www.joinpogo.com/" target="_blank" rel="noreferrer" onMouseEnter={e => handleLinkEnter(e, 'pogo')} onMouseLeave={handleLinkLeave} onMouseMove={handleLinkMouseMove} style={{ textDecoration: 'none', color: hoverCard?.label === 'pogo' ? '#2F7BFF' : '#AAAAAA', transition: 'color 0.15s' }}>Pogo</a>, <a href="https://www.cisco.com/" target="_blank" rel="noreferrer" onMouseEnter={e => handleLinkEnter(e, 'cisco')} onMouseLeave={handleLinkLeave} onMouseMove={handleLinkMouseMove} style={{ textDecoration: 'none', color: hoverCard?.label === 'cisco' ? '#2F7BFF' : '#AAAAAA', transition: 'color 0.15s' }}>Cisco</a></div>
+                {/* Eye tracker */}
+                <div className="home-eye-tracker">
+                  <Watcher size={52} />
                 </div>
-                <p className="new-hero-body" style={{ margin: 0, lineHeight: 1.7, fontSize: '16px', color: '#777777' }}>
-                  Inquiries: ng545 [at] cornell [dot] edu or just take my <span ref={businessCardTextRef} onClick={openHomeCard} onMouseEnter={e => handleLinkEnter(e, 'business-card')} onMouseLeave={handleLinkLeave} onMouseMove={handleLinkMouseMove} style={{ color: hoverCard?.label === 'business-card' ? '#2F7BFF' : '#AAAAAA', cursor: 'pointer', transition: 'color 0.15s' }}>business card</span>
+                {/* Intro paragraph */}
+                <p style={{ margin: 0, lineHeight: 1.55, fontSize: '17px', color: '#8a8a8a', fontFamily: "'TWK Lausanne', 'ABC Diatype', 'Inter', sans-serif", fontWeight: 300 }}>
+                  <span style={{ color: '#3a3a3a' }}>Nitish Gannu</span> is a <span style={{ color: '#3a3a3a' }}>multidisciplinary product designer</span> who blends curiosity, play, and an eye for craft to deconstruct ideas, challenge conventions, and reimagine possibilities through thoughtful, unexpected experiences.
                 </p>
+
+                {/* Experience table */}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 0, fontFamily: "'TWK Lausanne', 'ABC Diatype', 'Inter', sans-serif", fontWeight: 300, fontSize: '17px' }}>
+                  {[
+                    { year: '2027', company: 'Gartner', role: 'Incoming Software Engineer Intern', href: 'https://www.gartner.com/', hoverKey: 'gartner' },
+                    { year: '2026', company: 'Pogo', role: 'Product Design Intern', href: 'https://www.joinpogo.com/', hoverKey: 'pogo' },
+                    { year: null,   company: 'Cisco', role: 'Engineering Product Manager Intern', href: 'https://www.cisco.com/', hoverKey: 'cisco' },
+                    { year: null,   company: 'Interplay Research Studio', role: 'Human Computer Interaction Research', href: 'https://interplay.infosci.cornell.edu/', hoverKey: 'interplay' },
+                  ].map((row, i, arr) => {
+                    const showYear = row.year !== null;
+                    const prevYear = i > 0 ? arr[i - 1].year : null;
+                    return (
+                      <div key={row.company} style={{ display: 'grid', gridTemplateColumns: '60px 1fr 1fr', alignItems: 'baseline', paddingTop: showYear && i > 0 ? '8px' : '0', paddingBottom: '0', lineHeight: 1.9 }}>
+                        <span style={{ color: showYear ? '#2F7BFF' : 'transparent', fontSize: '15px', fontVariantNumeric: 'tabular-nums' }}>{showYear ? row.year : ''}</span>
+                        {row.href ? (
+                          <a
+                            href={row.href}
+                            target="_blank"
+                            rel="noreferrer"
+                            onMouseEnter={e => handleLinkEnter(e, row.hoverKey)}
+                            onMouseLeave={handleLinkLeave}
+                            onMouseMove={handleLinkMouseMove}
+                            style={{ textDecoration: 'underline', textDecorationStyle: 'dotted', textDecorationColor: '#BBBBBB', textDecorationThickness: '2px', textUnderlineOffset: '5px', color: hoverCard?.label === row.hoverKey ? '#2F7BFF' : '#3a3a3a', transition: 'color 0.15s' }}
+                          >
+                            {row.company}
+                          </a>
+                        ) : (
+                          <span style={{ color: '#3a3a3a' }}>{row.company}</span>
+                        )}
+                        <span style={{ color: '#888888' }}>{row.role}</span>
+                      </div>
+                    );
+                  })}
+                </div>
               </>
             ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                <p className="new-hero-body" style={{ margin: 0, lineHeight: 1.7, fontSize: '16px', color: '#777777' }}>
-                  I've always been told to dip my toes into multiple pools. This time, I'm dipping into design.<span onClick={(e) => handleFootnoteClick(1, e)} style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '19px', height: '19px', background: activeFootnote === 1 ? '#1a5fd4' : '#2F7BFF', borderRadius: '7px', color: '#ffffff', fontSize: '12px', fontFamily: "'Geist Mono', monospace", fontWeight: 500, cursor: 'pointer', verticalAlign: 'middle', marginLeft: '4px', position: 'relative', top: '-2px', flexShrink: 0, lineHeight: 1, transition: 'background 0.15s' }}>1</span>
-                </p>
-                <p className="new-hero-body" style={{ margin: 0, lineHeight: 1.7, fontSize: '16px', color: '#777777' }}>
-                  I approach design by breaking down complex problems and understanding what sits underneath them. Appreciating statistics has made me naturally curious about patterns, details, and the reasons behind them.<span onClick={(e) => handleFootnoteClick(2, e)} style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '19px', height: '19px', background: activeFootnote === 2 ? '#1a5fd4' : '#2F7BFF', borderRadius: '7px', color: '#ffffff', fontSize: '12px', fontFamily: "'Geist Mono', monospace", fontWeight: 500, cursor: 'pointer', verticalAlign: 'middle', marginLeft: '4px', position: 'relative', top: '-2px', flexShrink: 0, lineHeight: 1, transition: 'background 0.15s' }}>2</span> I try to bring that same rigor into the things I build.
-                </p>
-              </div>
+              <p className="new-hero-body" style={{ margin: 0, lineHeight: 1.7, fontSize: '16px', color: '#777777', fontFamily: "'TWK Lausanne', 'ABC Diatype', 'Inter', sans-serif", fontWeight: 300 }}>
+                I've always been told to dip my toes into multiple pools. This time, I'm dipping into design. I approach design by breaking down complex problems and understanding what sits underneath them. Appreciating statistics has made me naturally curious about patterns, details, and the reasons behind them. I try to bring that same rigor into the things I build.
+              </p>
             )}
-            </div>
           </div>
-
         </div>
 
-
-        {/* RIGHT PANEL */}
-        <div ref={rightPanelRef} className="home-right-panel" style={{
-          flex: 1, minWidth: 0, height: '100vh', overflow: 'hidden',
-          display: activeTab === 'work' ? 'block' : 'none',
-        }}>
-          <TopoMap />
-        </div>
-        {activeTab === 'about' && (
-          <div ref={aboutPhotosRef} className="tab-content-anim about-photos-scroll" style={{
-            flex: 1, minWidth: 0, height: '100vh', overflowY: 'auto',
-            display: 'flex', flexDirection: 'column', gap: '16px',
-            padding: '86px 0 40px 32px', boxSizing: 'border-box',
-            scrollbarWidth: 'none', msOverflowStyle: 'none',
+        {/* Project list — stacked, full width of the centered container */}
+        {activeTab === 'work' && (
+          <div className="home-anim-projects" style={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '40px',
+            paddingBottom: '80px',
           }}>
             {[
-              { src: new URL('./assets/cornell1.JPEG', import.meta.url).href, alt: 'Cornell 1', label: 'cornell1' },
-              { src: new URL('./assets/cornell2.jpg', import.meta.url).href, alt: 'Cornell 2', label: 'cornell2' },
-              { src: new URL('./assets/miami1.JPG', import.meta.url).href, alt: 'Miami 1', label: 'miami1' },
-              { src: new URL('./assets/miami3.jpg', import.meta.url).href, alt: 'Miami 3', label: 'miami3' },
-              { src: new URL('./assets/performative.JPEG', import.meta.url).href, alt: 'Performative', label: null, teapot: true },
-            ].map(({ src, alt, label, teapot }) => (
-              <AboutPhoto
-                key={alt} src={src} alt={alt}
-                onMouseEnter={teapot ? (e) => setPotCursor({ visible: true, x: e.clientX, y: e.clientY }) : label ? e => handleLinkEnter(e, label) : undefined}
-                onMouseLeave={teapot ? () => setPotCursor(p => ({ ...p, visible: false })) : label ? handleLinkLeave : undefined}
-                onMouseMove={teapot ? (e) => setPotCursor({ visible: true, x: e.clientX, y: e.clientY }) : label ? handleLinkMouseMove : undefined}
-                onClick={teapot ? () => { setPotCursorTilted(true); setTimeout(() => setPotCursorTilted(false), 2000); } : undefined}
-                hideCursor={teapot}
-              />
+              {
+                image: insightsLibraryCover,
+                title: 'Pogo Insights Library',
+                year: 'Shipped 2026',
+                drawer: 'insights-library',
+              },
+              {
+                image: openaiProjectPreview,
+                title: 'OpenAI',
+                year: 'Concept 2026',
+                drawer: 'chatgpt',
+              },
+              {
+                video: '/card-cut.mov',
+                videoType: 'video/mp4',
+                title: 'Cut your Cards',
+                year: 'Concept 2026',
+                drawer: 'cut-your-cards',
+                bg: 'url(/sunset-background.png) center/cover no-repeat',
+                cropTop: true,
+              },
+              {
+                image: pogoCards,
+                title: 'Skeuomorphic Cards',
+                year: 'Concept 2026',
+                drawer: 'isometric-cards',
+                breathingDots: true,
+                smallImage: true,
+              },
+            ].map((project) => (
+              <div
+                key={project.title}
+                onClick={() => project.drawer && openDrawer(project.drawer)}
+                style={{ cursor: project.drawer ? 'none' : 'default', display: 'flex', flexDirection: 'column', gap: '16px', width: '100%' }}
+              >
+                <div
+                  onMouseMove={project.drawer ? handleProjectCursorMove : undefined}
+                  onMouseLeave={project.drawer ? handleProjectCursorLeave : undefined}
+                  style={{
+                  width: '100%',
+                  aspectRatio: '16 / 9',
+                  borderRadius: '0',
+                  overflow: 'hidden',
+                  background: project.breathingDots ? '#ffffff' : (project.bg || '#f0f0f0'),
+                  position: (project.cropTop || project.breathingDots) ? 'relative' : undefined,
+                  display: 'flex',
+                  alignItems: project.cropTop ? 'flex-end' : 'center',
+                  justifyContent: 'center',
+                  cursor: project.drawer ? 'none' : 'default',
+                }}>
+                  {project.breathingDots && <ParticlesBackground />}
+                  {project.image ? (
+                    <img
+                      src={project.image}
+                      alt={project.title}
+                      style={{
+                        width: '100%',
+                        height: '100%',
+                        objectFit: 'cover',
+                        display: 'block',
+                        position: project.breathingDots ? 'relative' : undefined,
+                        zIndex: project.breathingDots ? 1 : undefined,
+                      }}
+                    />
+                  ) : (
+                    <video
+                      src={project.video}
+                      autoPlay
+                      muted
+                      loop
+                      playsInline
+                      style={{
+                        width: project.cropTop ? '36%' : '100%',
+                        height: project.cropTop ? 'auto' : '100%',
+                        objectFit: project.cropTop ? 'fill' : 'cover',
+                        display: 'block',
+                        flexShrink: 0,
+                        marginBottom: project.cropTop ? '-22%' : '0',
+                      }}
+                    />
+                  )}
+                </div>
+                <div style={{ display: 'flex', alignItems: 'baseline', gap: '0' }}>
+                  <span style={{ fontFamily: "'TWK Lausanne', 'ABC Diatype', 'Inter', sans-serif", fontSize: '17px', fontWeight: 300, color: '#3a3a3a' }}>{project.title}</span>
+                  <span style={{ fontFamily: "'TWK Lausanne', 'ABC Diatype', 'Inter', sans-serif", fontSize: '17px', fontWeight: 300, color: '#cccccc' }}>&nbsp;&nbsp;/&nbsp;&nbsp;</span><span style={{ fontFamily: "'TWK Lausanne', 'ABC Diatype', 'Inter', sans-serif", fontSize: '17px', fontWeight: 300, color: '#888888' }}>{project.year}</span>
+                </div>
+              </div>
             ))}
           </div>
         )}
+
+
+        {/* Footer */}
+        <div style={{ paddingTop: '48px', paddingBottom: '40px', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '12px', fontFamily: "'TWK Lausanne', 'ABC Diatype', 'Inter', sans-serif", fontSize: '17px', fontWeight: 300 }}>
+          <a href="mailto:nitishgannu@gmail.com" style={{ color: '#3a3a3a', textDecoration: 'underline', textDecorationStyle: 'dotted', textDecorationColor: '#BBBBBB', textDecorationThickness: '2px', textUnderlineOffset: '5px', transition: 'color 0.15s' }} onMouseEnter={e => e.currentTarget.style.color='#2F7BFF'} onMouseLeave={e => e.currentTarget.style.color='#3a3a3a'}>Email</a>
+          <span style={{ color: '#BBBBBB' }}>/</span>
+          <a href="https://www.linkedin.com/in/nitishgannu/" target="_blank" rel="noreferrer" style={{ color: '#3a3a3a', textDecoration: 'underline', textDecorationStyle: 'dotted', textDecorationColor: '#BBBBBB', textDecorationThickness: '2px', textUnderlineOffset: '5px', transition: 'color 0.15s' }} onMouseEnter={e => e.currentTarget.style.color='#2F7BFF'} onMouseLeave={e => e.currentTarget.style.color='#3a3a3a'}>LinkedIn</a>
+          <span style={{ color: '#BBBBBB' }}>/</span>
+          <a href="https://x.com/nitishgannu" target="_blank" rel="noreferrer" style={{ color: '#3a3a3a', textDecoration: 'underline', textDecorationStyle: 'dotted', textDecorationColor: '#BBBBBB', textDecorationThickness: '2px', textUnderlineOffset: '5px', transition: 'color 0.15s' }} onMouseEnter={e => e.currentTarget.style.color='#2F7BFF'} onMouseLeave={e => e.currentTarget.style.color='#3a3a3a'}>X</a>
+        </div>
+
+        </div>{/* end inner centered container */}
+
+        {/* Tab nav */}
+        <div style={{ position: 'fixed', top: '32px', left: '50%', transform: 'translateX(-50%)', zIndex: 200 }}>
+          <div style={{ position: 'relative', display: 'inline-flex' }}>
+            <div style={{
+              position: 'absolute',
+              top: 0, bottom: 0,
+              left: tabIndicator.left,
+              width: tabIndicator.width,
+              background: '#2F7BFF',
+              transition: 'left 0.4s cubic-bezier(0.22, 1, 0.36, 1), width 0.4s cubic-bezier(0.22, 1, 0.36, 1)',
+            }} />
+            {[{ label: 'Work', tab: 'work' }, { label: 'About', tab: 'about' }].map(({ label, tab }) => (
+              <span
+                key={label}
+                ref={el => { tabRefs.current[tab] = el; }}
+                onClick={() => setActiveTab(tab)}
+                style={{
+                  position: 'relative',
+                  zIndex: 1,
+                  fontFamily: "'TWK Lausanne', 'TWK Lausanne', 'ABC Diatype', 'Inter', sans-serif",
+                  fontSize: '15px',
+                  fontWeight: 300,
+                  padding: '7px 10px 3px',
+                  cursor: 'pointer',
+                  color: activeTab === tab ? '#ffffff' : 'rgba(50, 64, 79, 0.4)',
+                  transition: 'color 0.4s cubic-bezier(0.22, 1, 0.36, 1)',
+                  userSelect: 'none',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                {label}
+              </span>
+            ))}
+          </div>
+        </div>
       </div>
 
       {/* Footnote popover */}
@@ -918,7 +1261,7 @@ function Home() {
             boxShadow: 'none',
             padding: '14px 20px',
             maxWidth: '380px',
-            fontFamily: "'Geist', ui-sans-serif, system-ui, sans-serif",
+            fontFamily: "'TWK Lausanne', 'ABC Diatype', 'Inter', sans-serif",
             fontSize: '16px',
             fontWeight: 350,
             color: '#777777',
