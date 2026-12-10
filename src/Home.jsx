@@ -864,8 +864,8 @@ function Home() {
           }}>
             <DrawerHandle onClose={closeDrawer} setHoverCard={setHoverCard} />
             <div style={{ maxWidth: '1020px', margin: '0 auto', width: '100%' }}>
-              <div style={{ display: drawerOpen === 'chatgpt' ? 'block' : 'none' }}><ChatGPTFullCaseStudy inDrawer /></div>
-              <div style={{ display: drawerOpen === 'insights-library' ? 'block' : 'none' }}><InsightsLibrary inDrawer /></div>
+              {drawerOpen === 'chatgpt' && <ChatGPTFullCaseStudy inDrawer />}
+              {drawerOpen === 'insights-library' && <InsightsLibrary inDrawer />}
               <div style={{ display: drawerOpen === 'cut-your-cards' ? 'block' : 'none' }}>
                 <div style={{ padding: '24px 36px 64px' }}>
                   <div style={{ width: '100%', borderRadius: '24px', overflow: 'hidden' }}>
