@@ -1,0 +1,11 @@
+/* Keeps the case study's type consistent regardless of the global heading and body styles. */
+.il-page .moving-out-title {
+  font-family: 'TWK Lausanne', 'ABC Diatype', 'Inter', sans-serif;
+  font-weight: 300;
+  line-height: 1.4;
+}
+
+.il-page .new-hero-body {
+  font-family: 'TWK Lausanne', 'ABC Diatype', 'Inter', sans-serif;
+  font-weight: 300;
+}
