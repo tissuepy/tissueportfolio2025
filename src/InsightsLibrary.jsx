@@ -185,7 +185,7 @@ function SlideCarousel({ slides, captions }) {
   const [index, setIndex] = useState(0);
   const [hoveredBtn, setHoveredBtn] = useState(null);
   const chevronStyle = (side) => ({
-    position: 'absolute', [side]: '-52px', top: '50%', transform: 'translateY(-50%)', zIndex: 2,
+    position: 'absolute', [side]: '12px', top: '50%', transform: 'translateY(-50%)', zIndex: 2,
     width: '40px', height: '40px', borderRadius: '50%', border: 'none', cursor: 'pointer',
     display: 'flex', alignItems: 'center', justifyContent: 'center',
     background: hoveredBtn === side ? '#E8E8E8' : '#F2F2F2', transition: 'background 0.15s', padding: 0, flexShrink: 0,
@@ -537,7 +537,7 @@ export default function InsightsLibrary({ inDrawer = false }) {
             const goTo = (idx) => setCardCarouselIndex(idx);
             const chevronStyle = (side) => ({
               position: 'absolute',
-              [side]: '-52px',
+              [side]: '12px',
               top: '50%',
               transform: 'translateY(-50%)',
               zIndex: 2,
@@ -681,7 +681,7 @@ export default function InsightsLibrary({ inDrawer = false }) {
             const navGoTo = (idx) => setNavCarouselIndex(idx);
             const navChevronStyle = (side) => ({
               position: 'absolute',
-              [side]: '-52px',
+              [side]: '12px',
               top: '50%',
               transform: 'translateY(-50%)',
               zIndex: 2,
