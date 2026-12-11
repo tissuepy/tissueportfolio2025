@@ -59,6 +59,16 @@ import pogoLong3 from './assets/pogo-long-3.svg';
 import pogoLong4 from './assets/pogo-long-4.svg';
 import pogoLong5 from './assets/pogo-long-5.svg';
 import pogoLong6 from './assets/pogo-long-6.svg';
+import square1 from './assets/square-1-1.svg';
+import square2 from './assets/square-1-2.svg';
+import square3 from './assets/square-1-3.svg';
+import square4 from './assets/square-1-4.svg';
+import square5 from './assets/square-1-5.svg';
+import square2a from './assets/square-2-1.svg';
+import square2b from './assets/square-2-2.svg';
+import square2c from './assets/square-2-3.svg';
+import square2d from './assets/square-2-4.svg';
+import iconPlayground from './assets/icon-playground.svg';
 import sciencey1 from './assets/sciencey-1.svg';
 import sciencey2 from './assets/sciencey-2.svg';
 import journeyVideo from './assets/journey-video.webm';
@@ -1029,6 +1039,44 @@ function Home() {
         .tab-content-anim {
           animation: tab-content-in 0.25s ease both;
         }
+        @keyframes playground-rainbow {
+          0%   { color: #ff3b30; }
+          17%  { color: #ff9500; }
+          33%  { color: #ffcc00; }
+          50%  { color: #34c759; }
+          67%  { color: #2f7bff; }
+          83%  { color: #af52de; }
+          100% { color: #ff3b30; }
+        }
+        /* Icon + word share one dotted underline. The icon is a mask so it can take
+           the text color: same dark grey as the word at rest, then the rainbow cycle on hover. */
+        .playground-word {
+          display: inline-block;
+          line-height: 1.1;
+          color: #3a3a3a;
+          border-bottom: 2px dotted #BBBBBB;
+        }
+        .playground-icon {
+          display: inline-block;
+          width: 20px;
+          height: 20px;
+          margin-right: 2px;
+          vertical-align: -4px;
+          background-color: currentColor;
+          -webkit-mask-position: center;
+          mask-position: center;
+          -webkit-mask-size: contain;
+          mask-size: contain;
+          -webkit-mask-repeat: no-repeat;
+          mask-repeat: no-repeat;
+        }
+        .playground-word:hover {
+          border-bottom-color: currentColor;
+          animation: playground-rainbow 0.7s linear infinite;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .playground-word:hover { animation: none; color: #2F7BFF; }
+        }
         .about-photos-scroll::-webkit-scrollbar { display: none; }
         @media (max-width: 768px) {
           .home-layout { flex-direction: column !important; height: auto !important; overflow: visible !important; padding: 0 !important; }
@@ -1234,7 +1282,11 @@ function Home() {
 
         {/* Playground tab — same container width as the project list on Work */}
         {activeTab === 'craft' && (
-          <div className="tab-content-anim" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', paddingTop: '130px', paddingBottom: '80px' }}>
+          <>
+          <p className="tab-content-anim" style={{ margin: 0, paddingTop: '130px', paddingBottom: '40px', lineHeight: 1.55, fontSize: '17px', color: '#8a8a8a', fontFamily: "'TWK Lausanne', 'ABC Diatype', 'Inter', sans-serif", fontWeight: 300 }}>
+            If you are seeing this, that means you made it to my <span className="playground-word"><span className="playground-icon" aria-hidden="true" style={{ WebkitMaskImage: `url("${iconPlayground}")`, maskImage: `url("${iconPlayground}")` }} />playground</span>, a culmination of graphic and playful explorations that I've worked on either throughout internships or on the side. I credit some of these designs as inspired by amazing designers listed <span style={{ color: '#3a3a3a', textDecoration: 'underline', textDecorationStyle: 'dotted', textDecorationColor: '#BBBBBB', textDecorationThickness: '2px', textUnderlineOffset: '5px' }}>here</span>.
+          </p>
+          <div className="tab-content-anim" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', alignItems: 'start', gap: '16px', paddingBottom: '80px' }}>
             <AlternatingImages
               images={[logoDotsLight, logoDots]}
               white={logoDotsLight}
@@ -1252,11 +1304,11 @@ function Home() {
                 alt="Six Pogo logo studies shown one after another"
               />
             </div>
-            {/* Bottom right */}
+            {/* Second row, right column: five square studies */}
             <AlternatingImages
-              images={[ringsLight, ringsPurple]}
-              white={ringsLight}
-              alt="Pogo AI consumer research graphic with concentric rings and participant dots, New York City"
+              images={[square1, square2, square3, square4, square5]}
+              white={[square1, square3, square5]}
+              alt="Five Pogo square brand studies shown one after another"
             />
             <div style={{ gridColumn: '1 / -1', overflow: 'hidden' }}>
               {/* scale(1.006) hides a possible dark corner pixel from the screen recording export */}
@@ -1269,8 +1321,8 @@ function Home() {
                 style={{ width: '100%', height: 'auto', display: 'block', transform: 'scale(1.006)' }}
               />
             </div>
-            {/* Below the video, left column: six tall designs on a 0.5s loop */}
-            <div style={{ gridColumn: '1' }}>
+            {/* Below the video, left column: six tall designs on a 0.5s loop, spanning two rows */}
+            <div style={{ gridColumn: '1', gridRow: 'span 2' }}>
               <AlternatingImages
                 images={[pogoLong1, pogoLong2, pogoLong3, pogoLong4, pogoLong5, pogoLong6]}
                 white={[pogoLong1, pogoLong3, pogoLong5]}
@@ -1279,7 +1331,20 @@ function Home() {
                 alt="Six tall Pogo brand designs shown one after another"
               />
             </div>
+            {/* Below the video, right column */}
+            <AlternatingImages
+              images={[ringsLight, ringsPurple]}
+              white={ringsLight}
+              alt="Pogo AI consumer research graphic with concentric rings and participant dots, New York City"
+            />
+            {/* Right column, under the rings graphic: four square studies */}
+            <AlternatingImages
+              images={[square2a, square2b, square2c, square2d]}
+              white={[square2a, square2c]}
+              alt="Four Pogo square brand studies shown one after another"
+            />
           </div>
+          </>
         )}
 
         {/* Footer */}
