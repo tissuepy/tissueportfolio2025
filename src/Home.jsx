@@ -43,6 +43,24 @@ import addStudyAnimation from './assets/add-study-animation.webm';
 import insightsLibraryAnimation from './assets/insights-library-animation.mp4';
 import insightsLibraryCover from './assets/insights-library-cover.png';
 import openaiProjectPreview from './assets/openai-project-preview.png';
+import logoDotsLight from './assets/logo-dots.svg';
+import logoDots from './assets/logo-dots-pt-2.svg';
+import ringsPurple from './assets/pogo-craft-design-1.svg';
+import ringsLight from './assets/pogo-craft-design-1-pt-2.svg';
+import pogoSet1 from './assets/pogo-set-1.svg';
+import pogoSet2 from './assets/pogo-set-2.svg';
+import pogoSet3 from './assets/pogo-set-3.svg';
+import pogoSet4 from './assets/pogo-set-4.svg';
+import pogoSet5 from './assets/pogo-set-5.svg';
+import pogoSet6 from './assets/pogo-set-6.svg';
+import pogoLong1 from './assets/pogo-long-1.svg';
+import pogoLong2 from './assets/pogo-long-2.svg';
+import pogoLong3 from './assets/pogo-long-3.svg';
+import pogoLong4 from './assets/pogo-long-4.svg';
+import pogoLong5 from './assets/pogo-long-5.svg';
+import pogoLong6 from './assets/pogo-long-6.svg';
+import sciencey1 from './assets/sciencey-1.svg';
+import sciencey2 from './assets/sciencey-2.svg';
 import journeyVideo from './assets/journey-video.webm';
 import monadicVideo from './assets/monadic-video.webm';
 import screenerVideo from './assets/screener-video.webm';
@@ -523,6 +541,26 @@ function DrawerHandle({ onClose, setHoverCard }) {
       }}
     >
       <div style={{ width: 36, height: 6, borderRadius: 999, background: hovered ? 'rgba(0,0,0,0.32)' : 'rgba(0,0,0,0.18)', transition: 'background 0.2s ease' }} />
+    </div>
+  );
+}
+
+// Graphic that cycles through its images, square and every 0.8 seconds unless told otherwise. All stay
+// mounted and stacked so the swap never flashes while a file loads.
+// `white` names the light-background image(s), which alone get a light grey border.
+function AlternatingImages({ images, white, alt, interval = 800, ratio = '1 / 1' }) {
+  const [index, setIndex] = useState(0);
+
+  useEffect(() => {
+    const id = setInterval(() => setIndex(i => (i + 1) % images.length), interval);
+    return () => clearInterval(id);
+  }, [images.length, interval]);
+
+  return (
+    <div role="img" aria-label={alt} style={{ position: 'relative', width: '100%', aspectRatio: ratio }}>
+      {images.map((src, i) => (
+        <img key={src} src={src} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block', boxSizing: 'border-box', border: [].concat(white).includes(src) ? '1px solid #EBEBEB' : 'none', opacity: i === index ? 1 : 0 }} />
+      ))}
     </div>
   );
 }
@@ -1035,7 +1073,10 @@ function Home() {
         </div>
 
         {/* Hero text — top, left-justified */}
-        <div className="home-anim-hero" style={{ paddingTop: activeTab === 'work' ? '130px' : '0', paddingBottom: '40px' }}>
+        <div className="home-anim-hero" style={{
+          paddingTop: activeTab === 'work' ? '130px' : '0', paddingBottom: '40px',
+          ...(activeTab === 'craft' ? { visibility: 'hidden', pointerEvents: 'none', position: 'absolute', width: 0, height: 0, overflow: 'hidden' } : {})
+        }}>
           <div ref={tabContentRef} className="tab-content-anim" style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
             {activeTab === 'work' ? (
               <>
@@ -1191,6 +1232,56 @@ function Home() {
         )}
 
 
+        {/* Playground tab — same container width as the project list on Work */}
+        {activeTab === 'craft' && (
+          <div className="tab-content-anim" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', paddingTop: '130px', paddingBottom: '80px' }}>
+            <AlternatingImages
+              images={[logoDotsLight, logoDots]}
+              white={logoDotsLight}
+              alt="Pogo logo over a dot pattern"
+            />
+            <AlternatingImages
+              images={[sciencey2, sciencey1]}
+              white={sciencey1}
+              alt="Pogo orbit graphic labeled consumer, quantitative and qualitative research, New York City, joinpogo.com"
+            />
+            {/* Second row, left column: one frame cycling through all six designs */}
+            <div style={{ border: '1px solid #EBEBEB', boxSizing: 'border-box' }}>
+              <AlternatingImages
+                images={[pogoSet1, pogoSet2, pogoSet3, pogoSet4, pogoSet5, pogoSet6]}
+                alt="Six Pogo logo studies shown one after another"
+              />
+            </div>
+            {/* Bottom right */}
+            <AlternatingImages
+              images={[ringsLight, ringsPurple]}
+              white={ringsLight}
+              alt="Pogo AI consumer research graphic with concentric rings and participant dots, New York City"
+            />
+            <div style={{ gridColumn: '1 / -1', overflow: 'hidden' }}>
+              {/* scale(1.006) hides a possible dark corner pixel from the screen recording export */}
+              <video
+                src="/pogo-playground-cards.mp4"
+                autoPlay
+                muted
+                loop
+                playsInline
+                style={{ width: '100%', height: 'auto', display: 'block', transform: 'scale(1.006)' }}
+              />
+            </div>
+            {/* Below the video, left column: six tall designs on a 0.5s loop */}
+            <div style={{ gridColumn: '1' }}>
+              <AlternatingImages
+                images={[pogoLong1, pogoLong2, pogoLong3, pogoLong4, pogoLong5, pogoLong6]}
+                white={[pogoLong1, pogoLong3, pogoLong5]}
+                interval={500}
+                ratio="266 / 541"
+                alt="Six tall Pogo brand designs shown one after another"
+              />
+            </div>
+          </div>
+        )}
+
         {/* Footer */}
         <div style={{ paddingTop: '48px', paddingBottom: '40px', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '12px', fontFamily: "'TWK Lausanne', 'ABC Diatype', 'Inter', sans-serif", fontSize: '17px', fontWeight: 300 }}>
           <a href="mailto:nitishgannu@gmail.com" style={{ color: '#3a3a3a', textDecoration: 'underline', textDecorationStyle: 'dotted', textDecorationColor: '#BBBBBB', textDecorationThickness: '2px', textUnderlineOffset: '5px', transition: 'color 0.15s' }} onMouseEnter={e => e.currentTarget.style.color='#2F7BFF'} onMouseLeave={e => e.currentTarget.style.color='#3a3a3a'}>Email</a>
@@ -1213,7 +1304,7 @@ function Home() {
               background: '#2F7BFF',
               transition: 'left 0.4s cubic-bezier(0.22, 1, 0.36, 1), width 0.4s cubic-bezier(0.22, 1, 0.36, 1)',
             }} />
-            {[{ label: 'Work', tab: 'work' }, { label: 'About', tab: 'about' }].map(({ label, tab }) => (
+            {[{ label: 'Work', tab: 'work' }, { label: 'About', tab: 'about' }, { label: 'Playground', tab: 'craft' }].map(({ label, tab }) => (
               <span
                 key={label}
                 ref={el => { tabRefs.current[tab] = el; }}
