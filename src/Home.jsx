@@ -3,7 +3,6 @@ import './App.css';
 import '@fontsource/geist-mono/300.css';
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import TopoMap from './TopoMap';
-import { Watcher } from './EyeTracker';
 import ChatGPTFullCaseStudy from './ChatGPTFullCaseStudy';
 import InsightsLibrary from './InsightsLibrary';
 import { createPortal } from 'react-dom';
@@ -69,6 +68,8 @@ import square2b from './assets/square-2-2.svg';
 import square2c from './assets/square-2-3.svg';
 import square2d from './assets/square-2-4.svg';
 import iconPlayground from './assets/icon-playground.svg';
+import iconMoon from './assets/icon-moon.svg';
+import iconSunhigh from './assets/icon-sunhigh.svg';
 import sciencey1 from './assets/sciencey-1.svg';
 import sciencey2 from './assets/sciencey-2.svg';
 import journeyVideo from './assets/journey-video.webm';
@@ -575,6 +576,29 @@ function AlternatingImages({ images, white, alt, interval = 800, ratio = '1 / 1'
   );
 }
 
+function PondClock({ night, onToggle }) {
+  const fmt = () => new Date().toLocaleTimeString('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' });
+  const [time, setTime] = useState(fmt);
+  useEffect(() => { const id = setInterval(() => setTime(fmt()), 10000); return () => clearInterval(id); }, []);
+  const icon = night ? iconMoon : iconSunhigh;
+  const textStyle = { fontFamily: "'TWK Lausanne', 'ABC Diatype', 'Inter', sans-serif", fontWeight: 300, fontSize: '15px', color: '#b8b8b8', userSelect: 'none' };
+  return (
+    <>
+      <style>{`.pond-toggle { background-color: transparent; transition: background-color 0.15s ease; } .pond-toggle:hover { background-color: #ececec; }`}</style>
+      <button
+        type="button"
+        className="pond-toggle"
+        onClick={onToggle}
+        aria-label={night ? 'Switch the pond to morning' : 'Switch the pond to night'}
+        style={{ ...textStyle, position: 'absolute', left: '-4px', bottom: '-4px', boxSizing: 'border-box', border: 'none', padding: 0, margin: 0, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', width: '28px', height: '28px', borderRadius: '12px' }}
+      >
+        <span aria-hidden="true" style={{ display: 'block', width: '20px', height: '20px', backgroundColor: 'currentColor', WebkitMaskImage: `url("${icon}")`, maskImage: `url("${icon}")`, WebkitMaskSize: 'contain', maskSize: 'contain', WebkitMaskRepeat: 'no-repeat', maskRepeat: 'no-repeat', WebkitMaskPosition: 'center', maskPosition: 'center' }} />
+      </button>
+      <span style={{ ...textStyle, position: 'absolute', right: 0, bottom: '0px', pointerEvents: 'none' }}>{time}</span>
+    </>
+  );
+}
+
 function Home({ routePath }) {
   const navigate = useNavigate();
   const location = useLocation();
@@ -690,6 +714,25 @@ function Home({ routePath }) {
   }, [activeTab]);
   const [hoverCard, setHoverCard] = useState(null); // { label, x, y }
   const [nyTime, setNyTime] = useState('');
+  const pondRef = useRef(null);
+  const [pondMode, setPondMode] = useState(null); // null = follow the visitor's clock, or 'morning' | 'night'
+  const localHour = () => { const d = new Date(); return d.getHours() + d.getMinutes() / 60; };
+  const pondNight = pondMode ? pondMode === 'night' : (localHour() >= 19.5 || localHour() < 5.5);
+  const postPondMode = useCallback(() => { const w = pondRef.current && pondRef.current.contentWindow; if (w) w.postMessage({ koiMode: pondMode }, window.location.origin); }, [pondMode]);
+  useEffect(() => { postPondMode(); }, [postPondMode]);
+  useEffect(() => {
+    if (activeTab !== 'work') return;
+    const send = (x, y, on) => { const w = pondRef.current && pondRef.current.contentWindow; if (w) w.postMessage({ koiCursor: { x, y, on } }, window.location.origin); };
+    const move = (e) => {
+      const f = pondRef.current; if (!f) return;
+      const r = f.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+      send(x, y, x >= 30 && x <= r.width - 30 && y >= 26 && y <= r.height - 28);
+    };
+    const leave = () => send(0, 0, false);
+    window.addEventListener('mousemove', move);
+    document.addEventListener('mouseleave', leave);
+    return () => { window.removeEventListener('mousemove', move); document.removeEventListener('mouseleave', leave); };
+  }, [activeTab]);
   useEffect(() => {
     const update = () => {
       const t = new Date().toLocaleTimeString('en-US', { timeZone: 'America/New_York', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
@@ -1124,25 +1167,38 @@ function Home({ routePath }) {
 
         {/* Hero text — top, left-justified */}
         <div className="home-anim-hero" style={{
-          paddingTop: activeTab === 'work' ? '130px' : '0', paddingBottom: '40px',
+          paddingTop: activeTab === 'work' ? '130px' : '0', paddingBottom: activeTab === 'work' ? '76px' : '40px',
           ...(activeTab === 'craft' ? { visibility: 'hidden', pointerEvents: 'none', position: 'absolute', width: 0, height: 0, overflow: 'hidden' } : {})
         }}>
           <div ref={tabContentRef} className="tab-content-anim" style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
             {activeTab === 'work' ? (
               <>
-                {/* Eye tracker */}
-                <div className="home-eye-tracker">
-                  <Watcher size={52} />
+                {/* Koi pond */}
+                <div style={{ position: 'relative', paddingBottom: '24px' }}>
+                <iframe
+                  ref={pondRef}
+                  onLoad={postPondMode}
+                  src="/koi-pond.html?v=34"
+                  title="Koi pond. Hover over the water and the golden koi follows your cursor."
+                  loading="lazy"
+                  style={{ display: 'block', width: 'calc(100% + 60px)', height: '306px', marginTop: 0, marginLeft: '-30px', marginRight: '-30px', marginBottom: 0, border: 'none', background: 'transparent', pointerEvents: 'none' }}
+                />
+                  <PondClock night={pondNight} onToggle={() => setPondMode(pondNight ? 'morning' : 'night')} />
                 </div>
                 {/* Intro paragraph */}
                 <p style={{ margin: 0, lineHeight: 1.55, fontSize: '17px', color: '#8a8a8a', fontFamily: "'TWK Lausanne', 'ABC Diatype', 'Inter', sans-serif", fontWeight: 300 }}>
-                  <span style={{ color: '#3a3a3a' }}>Nitish Gannu</span> is a <span style={{ color: '#3a3a3a' }}>multidisciplinary product designer</span> who blends curiosity, play, and an eye for craft to deconstruct ideas, challenge conventions, and reimagine possibilities through thoughtful, unexpected experiences.
+                  <span style={{ color: '#3a3a3a' }}>Nitish Gannu</span> is a <span style={{ color: '#3a3a3a' }}>design engineer</span> who blends curiosity, play, and an eye for craft to deconstruct ideas, challenge conventions, and reimagine possibilities through thoughtful, unexpected experiences.
                 </p>
+              </>
+            ) : (
+              <>
+              <p className="new-hero-body" style={{ margin: 0, lineHeight: 1.7, fontSize: '16px', color: '#777777', fontFamily: "'TWK Lausanne', 'ABC Diatype', 'Inter', sans-serif", fontWeight: 300 }}>
+                I've always been told to dip my toes into multiple pools. This time, I'm dipping into design. I approach design by breaking down complex problems and understanding what sits underneath them. Appreciating statistics has made me naturally curious about patterns, details, and the reasons behind them. I try to bring that same rigor into the things I build.
+              </p>
 
                 {/* Experience table */}
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 0, fontFamily: "'TWK Lausanne', 'ABC Diatype', 'Inter', sans-serif", fontWeight: 300, fontSize: '17px' }}>
                   {[
-                    { year: '2027', company: 'Gartner', role: 'Incoming Software Engineer Intern', href: 'https://www.gartner.com/', hoverKey: 'gartner' },
                     { year: '2026', company: 'Pogo', role: 'Product Design Intern', href: 'https://www.joinpogo.com/', hoverKey: 'pogo' },
                     { year: null,   company: 'Cisco', role: 'Engineering Product Manager Intern', href: 'https://www.cisco.com/', hoverKey: 'cisco' },
                     { year: null,   company: 'Interplay Research Studio', role: 'Human Computer Interaction Research', href: 'https://interplay.infosci.cornell.edu/', hoverKey: 'interplay' },
@@ -1173,10 +1229,6 @@ function Home({ routePath }) {
                   })}
                 </div>
               </>
-            ) : (
-              <p className="new-hero-body" style={{ margin: 0, lineHeight: 1.7, fontSize: '16px', color: '#777777', fontFamily: "'TWK Lausanne', 'ABC Diatype', 'Inter', sans-serif", fontWeight: 300 }}>
-                I've always been told to dip my toes into multiple pools. This time, I'm dipping into design. I approach design by breaking down complex problems and understanding what sits underneath them. Appreciating statistics has made me naturally curious about patterns, details, and the reasons behind them. I try to bring that same rigor into the things I build.
-              </p>
             )}
           </div>
         </div>
