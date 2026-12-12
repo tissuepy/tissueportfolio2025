@@ -305,6 +305,9 @@ function Breadcrumb({ pathname }) {
   );
 }
 
+const HOME_PATHS = ['/', '/about', '/playground', '/craft'];
+const isHomePath = (p) => HOME_PATHS.includes(p.replace(/(.)\/+$/, '$1').toLowerCase());
+
 const NO_NOISE_ROUTES = ['/work/searchneu', '/work/wrap', '/work/safehub', '/work/chatgpt', '/work/pogo', '/work/pogo/sections', '/writing', '/writing/rejection', '/writing/moving-out', '/work/chatgpt/article', '/chatgpt', '/projects', '/projects/monadic', '/projects/insights-library'];
 
 function App() {
@@ -336,6 +339,10 @@ function App() {
 
   useEffect(() => {
     if (location.pathname !== currentPath) {
+      if (isHomePath(location.pathname) && isHomePath(currentPath)) {
+        setCurrentPath(location.pathname);
+        return;
+      }
       setFadeClass('fade-out');
       const timeout = setTimeout(() => {
         setCurrentPath(location.pathname);
@@ -371,10 +378,10 @@ function App() {
       <div className="site-container">
 
       {/* Page content with transition */}
-      <div className={`page-wrapper ${fadeClass}`} style={{ paddingTop: (currentPath === '/' || currentPath === '/chatgpt' || currentPath === '/projects/insights-library' || currentPath === '/projects/survey-branching') ? '0' : '72px' }}>
-        {currentPath !== '/' && currentPath !== '/chatgpt' && currentPath !== '/projects/insights-library' && currentPath !== '/projects/survey-branching' && <SiteNav />}
-        <Routes location={{ pathname: currentPath }}>
-          <Route path="/" element={<Home />} />
+      <div className={`page-wrapper ${fadeClass}`} style={{ paddingTop: (isHomePath(currentPath) || currentPath === '/chatgpt' || currentPath === '/projects/insights-library' || currentPath === '/projects/survey-branching') ? '0' : '72px' }}>
+        {!isHomePath(currentPath) && currentPath !== '/chatgpt' && currentPath !== '/projects/insights-library' && currentPath !== '/projects/survey-branching' && <SiteNav />}
+        <Routes location={{ pathname: isHomePath(currentPath) ? '/' : currentPath }}>
+          <Route path="/" element={<Home routePath={currentPath} />} />
           <Route path="/about" element={<About />} />
           <Route path="/work/searchneu" element={<SearchNEUCaseStudy />} />
           <Route path="/work/wrap" element={<WrapCaseStudy />} />
@@ -396,7 +403,7 @@ function App() {
         </Routes>
       </div>
 
-      {currentPath !== '/photos' && currentPath !== '/' && currentPath !== '/chatgpt' && currentPath !== '/projects/insights-library' && currentPath !== '/about' && <SiteFooter />}
+      {currentPath !== '/photos' && !isHomePath(currentPath) && currentPath !== '/chatgpt' && currentPath !== '/projects/insights-library' && currentPath !== '/about' && <SiteFooter />}
       </div>{/* end site-container */}
 
       </div>

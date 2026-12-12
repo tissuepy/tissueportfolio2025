@@ -575,15 +575,17 @@ function AlternatingImages({ images, white, alt, interval = 800, ratio = '1 / 1'
   );
 }
 
-function Home() {
+function Home({ routePath }) {
   const navigate = useNavigate();
   const location = useLocation();
-  const isCraft = location.pathname === '/craft';
+  const pathKey = (routePath || location.pathname).replace(/\/+$/, '').toLowerCase();
+  const activeTab = pathKey === '/about' ? 'about' : (pathKey === '/playground' || pathKey === '/craft') ? 'craft' : 'work';
+  const TAB_PATHS = { work: '/', craft: '/playground', about: '/about' };
+  useEffect(() => { if (pathKey === '/craft') navigate('/playground', { replace: true }); }, [pathKey, navigate]);
   const workSectionRef = useRef(null);
   const rightPanelRef = useRef(null);
   const leftPanelRef = useRef(null);
   const tabContentRef = useRef(null);
-  const [activeTab, setActiveTab] = useState('work');
   const tabRefs = useRef({});
   const [tabIndicator, setTabIndicator] = useState({ left: 0, width: 0 });
   const [activeFootnote, setActiveFootnote] = useState(null); // 1 or 2
@@ -1368,11 +1370,11 @@ function Home() {
               background: '#2F7BFF',
               transition: 'left 0.4s cubic-bezier(0.22, 1, 0.36, 1), width 0.4s cubic-bezier(0.22, 1, 0.36, 1)',
             }} />
-            {[{ label: 'Work', tab: 'work' }, { label: 'About', tab: 'about' }, { label: 'Playground', tab: 'craft' }].map(({ label, tab }) => (
+            {[{ label: 'Work', tab: 'work' }, { label: 'Playground', tab: 'craft' }, { label: 'About', tab: 'about' }].map(({ label, tab }) => (
               <span
                 key={label}
                 ref={el => { tabRefs.current[tab] = el; }}
-                onClick={() => setActiveTab(tab)}
+                onClick={() => navigate(TAB_PATHS[tab])}
                 style={{
                   position: 'relative',
                   zIndex: 1,
