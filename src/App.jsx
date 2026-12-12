@@ -4,6 +4,7 @@ import '@fontsource/geist-mono/500.css';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { Routes, Route, NavLink, Link, useLocation } from 'react-router-dom';
+import BlueSquareCursor from './BlueSquareCursor';
 import Home from './Home';
 import About from './About';
 import Photos from './Photos';
@@ -370,7 +371,7 @@ function App() {
     <>
       {showLoader && <LoadingScreen onComplete={handleLoaderComplete} />}
       <div className={contentReady ? 'content-visible' : 'content-hidden'}>
-      {/* <BlueSquareCursor /> custom cursor disabled */}
+      <BlueSquareCursor />
       {/* <DotCursor /> */}
       {/* <CustomCursor /> */}{/* old red cursor — kept for reference */}
       {/* BackgroundAnimation removed */}

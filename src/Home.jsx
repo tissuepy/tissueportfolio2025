@@ -559,18 +559,29 @@ function DrawerHandle({ onClose, setHoverCard }) {
 // Graphic that cycles through its images, square and every 0.8 seconds unless told otherwise. All stay
 // mounted and stacked so the swap never flashes while a file loads.
 // `white` names the light-background image(s), which alone get a light grey border.
-function AlternatingImages({ images, white, alt, interval = 800, ratio = '1 / 1' }) {
+function AlternatingImages({ images, white, alt, interval = 800, ratio = '1 / 1', order = 0 }) {
   const [index, setIndex] = useState(0);
+  const [ready, setReady] = useState(false);
+  const firstRef = useRef(null);
 
   useEffect(() => {
     const id = setInterval(() => setIndex(i => (i + 1) % images.length), interval);
     return () => clearInterval(id);
   }, [images.length, interval]);
 
+  // Reveal once the first frame has decoded, so tiles ease in instead of popping in half-loaded
+  useEffect(() => {
+    const el = firstRef.current;
+    if (!el) return;
+    const done = () => setReady(true);
+    if (el.complete && el.naturalWidth) done(); else { el.addEventListener('load', done); el.addEventListener('error', done); }
+    return () => { el.removeEventListener('load', done); el.removeEventListener('error', done); };
+  }, []);
+
   return (
-    <div role="img" aria-label={alt} style={{ position: 'relative', width: '100%', aspectRatio: ratio }}>
+    <div role="img" aria-label={alt} className={`pg-tile${ready ? ' pg-tile-in' : ''}`} style={{ position: 'relative', width: '100%', aspectRatio: ratio, '--pg-i': order }}>
       {images.map((src, i) => (
-        <img key={src} src={src} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block', boxSizing: 'border-box', border: [].concat(white).includes(src) ? '1px solid #EBEBEB' : 'none', opacity: i === index ? 1 : 0 }} />
+        <img key={src} ref={i === 0 ? firstRef : undefined} src={src} alt="" decoding="async" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block', boxSizing: 'border-box', border: [].concat(white).includes(src) ? '1px solid #EBEBEB' : 'none', opacity: i === index ? 1 : 0 }} />
       ))}
     </div>
   );
@@ -715,6 +726,7 @@ function Home({ routePath }) {
   const [hoverCard, setHoverCard] = useState(null); // { label, x, y }
   const [nyTime, setNyTime] = useState('');
   const pondRef = useRef(null);
+  const [pondShown, setPondShown] = useState(false);
   const [pondMode, setPondMode] = useState(null); // null = follow the visitor's clock, or 'morning' | 'night'
   const localHour = () => { const d = new Date(); return d.getHours() + d.getMinutes() / 60; };
   const pondNight = pondMode ? pondMode === 'night' : (localHour() >= 19.5 || localHour() < 5.5);
@@ -1084,6 +1096,18 @@ function Home({ routePath }) {
         .tab-content-anim {
           animation: tab-content-in 0.25s ease both;
         }
+        .pg-tile, .pg-block { opacity: 0; transform: translateY(18px) scale(0.985); filter: blur(6px); }
+        .pg-tile-in, .pg-block {
+          animation: pg-reveal 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+          animation-delay: calc(var(--pg-i, 0) * 90ms + 120ms);
+        }
+        @keyframes pg-reveal {
+          from { opacity: 0; transform: translateY(18px) scale(0.985); filter: blur(6px); }
+          to   { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .pg-tile, .pg-block { opacity: 1; transform: none; filter: none; animation: none !important; }
+        }
         @keyframes playground-rainbow {
           0%   { color: #ff3b30; }
           17%  { color: #ff9500; }
@@ -1177,11 +1201,11 @@ function Home({ routePath }) {
                 <div style={{ position: 'relative', paddingBottom: '24px' }}>
                 <iframe
                   ref={pondRef}
-                  onLoad={postPondMode}
+                  onLoad={() => { postPondMode(); setTimeout(() => setPondShown(true), 350); }}
                   src="/koi-pond.html?v=34"
                   title="Koi pond. Hover over the water and the golden koi follows your cursor."
                   loading="lazy"
-                  style={{ display: 'block', width: 'calc(100% + 60px)', height: '306px', marginTop: 0, marginLeft: '-30px', marginRight: '-30px', marginBottom: 0, border: 'none', background: 'transparent', pointerEvents: 'none' }}
+                  style={{ display: 'block', width: 'calc(100% + 60px)', height: '306px', marginTop: 0, marginLeft: '-30px', marginRight: '-30px', marginBottom: 0, border: 'none', background: 'transparent', pointerEvents: 'none', opacity: pondShown ? 1 : 0, filter: pondShown ? 'blur(0px)' : 'blur(10px)', transform: pondShown ? 'scale(1)' : 'scale(1.015)', transition: 'opacity 1.4s cubic-bezier(0.22, 1, 0.36, 1), filter 1.6s cubic-bezier(0.22, 1, 0.36, 1), transform 1.6s cubic-bezier(0.22, 1, 0.36, 1)' }}
                 />
                   <PondClock night={pondNight} onToggle={() => setPondMode(pondNight ? 'morning' : 'night')} />
                 </div>
@@ -1340,19 +1364,21 @@ function Home({ routePath }) {
           <p className="tab-content-anim" style={{ margin: 0, paddingTop: '130px', paddingBottom: '40px', lineHeight: 1.55, fontSize: '17px', color: '#8a8a8a', fontFamily: "'TWK Lausanne', 'ABC Diatype', 'Inter', sans-serif", fontWeight: 300 }}>
             If you are seeing this, that means you made it to my <span className="playground-word"><span className="playground-icon" aria-hidden="true" style={{ WebkitMaskImage: `url("${iconPlayground}")`, maskImage: `url("${iconPlayground}")` }} />playground</span>, a culmination of graphic and playful explorations that I've worked on either throughout internships or on the side. I credit some of these designs as inspired by amazing designers listed <span style={{ color: '#3a3a3a', textDecoration: 'underline', textDecorationStyle: 'dotted', textDecorationColor: '#BBBBBB', textDecorationThickness: '2px', textUnderlineOffset: '5px' }}>here</span>.
           </p>
-          <div className="tab-content-anim" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', alignItems: 'start', gap: '16px', paddingBottom: '80px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', alignItems: 'start', gap: '16px', paddingBottom: '80px' }}>
             <AlternatingImages
               images={[logoDotsLight, logoDots]}
               white={logoDotsLight}
               alt="Pogo logo over a dot pattern"
+              order={0}
             />
             <AlternatingImages
               images={[sciencey2, sciencey1]}
               white={sciencey1}
+              order={1}
               alt="Pogo orbit graphic labeled consumer, quantitative and qualitative research, New York City, joinpogo.com"
             />
             {/* Second row, left column: one frame cycling through all six designs */}
-            <div style={{ border: '1px solid #EBEBEB', boxSizing: 'border-box' }}>
+            <div className="pg-block" style={{ border: '1px solid #EBEBEB', boxSizing: 'border-box', '--pg-i': 2 }}>
               <AlternatingImages
                 images={[pogoSet1, pogoSet2, pogoSet3, pogoSet4, pogoSet5, pogoSet6]}
                 alt="Six Pogo logo studies shown one after another"
@@ -1362,9 +1388,10 @@ function Home({ routePath }) {
             <AlternatingImages
               images={[square1, square2, square3, square4, square5]}
               white={[square1, square3, square5]}
+              order={3}
               alt="Five Pogo square brand studies shown one after another"
             />
-            <div style={{ gridColumn: '1 / -1', overflow: 'hidden', border: '1px solid #EBEBEB', boxSizing: 'border-box' }}>
+            <div className="pg-block" style={{ gridColumn: '1 / -1', overflow: 'hidden', border: '1px solid #EBEBEB', boxSizing: 'border-box', '--pg-i': 4 }}>
               <video
                 src="/pogo-playground-video-1.mp4"
                 autoPlay
@@ -1381,6 +1408,7 @@ function Home({ routePath }) {
                 white={[pogoLong1, pogoLong3, pogoLong5]}
                 interval={500}
                 ratio="266 / 541"
+                order={5}
                 alt="Six tall Pogo brand designs shown one after another"
               />
             </div>
@@ -1388,12 +1416,14 @@ function Home({ routePath }) {
             <AlternatingImages
               images={[ringsLight, ringsPurple]}
               white={ringsLight}
+              order={6}
               alt="Pogo AI consumer research graphic with concentric rings and participant dots, New York City"
             />
             {/* Right column, under the rings graphic: four square studies */}
             <AlternatingImages
               images={[square2a, square2b, square2c, square2d]}
               white={[square2a, square2c]}
+              order={7}
               alt="Four Pogo square brand studies shown one after another"
             />
           </div>
