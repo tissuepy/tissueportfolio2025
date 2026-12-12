@@ -1310,15 +1310,14 @@ function Home() {
               white={[square1, square3, square5]}
               alt="Five Pogo square brand studies shown one after another"
             />
-            <div style={{ gridColumn: '1 / -1', overflow: 'hidden' }}>
-              {/* scale(1.006) hides a possible dark corner pixel from the screen recording export */}
+            <div style={{ gridColumn: '1 / -1', overflow: 'hidden', border: '1px solid #EBEBEB', boxSizing: 'border-box' }}>
               <video
-                src="/pogo-playground-cards.mp4"
+                src="/pogo-playground-video-1.mp4"
                 autoPlay
                 muted
                 loop
                 playsInline
-                style={{ width: '100%', height: 'auto', display: 'block', transform: 'scale(1.006)' }}
+                style={{ width: '100%', height: 'auto', display: 'block' }}
               />
             </div>
             {/* Below the video, left column: six tall designs on a 0.5s loop, spanning two rows */}
