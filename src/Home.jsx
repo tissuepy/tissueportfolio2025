@@ -998,10 +998,10 @@ function Home({ routePath }) {
               <div style={{ display: drawerOpen === 'cut-your-cards' ? 'block' : 'none' }}>
                 <div style={{ padding: '24px 36px 64px' }}>
                   <div style={{ width: '100%', borderRadius: '24px', overflow: 'hidden' }}>
-                    <video src="/cut-your-cards.mp4" autoPlay muted loop playsInline style={{ width: '100%', display: 'block' }} />
+                    <video src="/ramp-card-deletion.mp4" autoPlay muted loop playsInline style={{ width: '100%', display: 'block' }} />
                   </div>
                   <div style={{ marginTop: '32px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                    <h1 style={{ margin: 0, fontFamily: "'TWK Lausanne', 'ABC Diatype', 'Inter', sans-serif", fontWeight: 300, fontSize: '32px', color: '#1a1a1a', letterSpacing: '-0.01em' }}>Cut your Cards</h1>
+                    <h1 style={{ margin: 0, fontFamily: "'TWK Lausanne', 'ABC Diatype', 'Inter', sans-serif", fontWeight: 300, fontSize: '32px', color: '#1a1a1a', letterSpacing: '-0.01em' }}>Ramp Card Deletion</h1>
                     <p style={{ margin: 0, fontFamily: "'TWK Lausanne', 'ABC Diatype', 'Inter', sans-serif", fontWeight: 300, fontSize: '17px', color: '#8C8C8C', lineHeight: 1.6 }}>A concept exploring fluid, satisfying card interactions through physics-driven cutting and dealing gestures.</p>
                     <p style={{ margin: '8px 0 0', fontFamily: "'TWK Lausanne', 'ABC Diatype', 'Inter', sans-serif", fontWeight: 300, fontSize: '15px', color: '#999999' }}><span>Concept</span><span style={{ color: '#dddddd' }}>&nbsp;&nbsp;/&nbsp;&nbsp;</span><span>Interaction</span><span style={{ color: '#dddddd' }}>&nbsp;&nbsp;/&nbsp;&nbsp;</span><span>Motion</span></p>
                   </div>
@@ -1356,13 +1356,11 @@ function Home({ routePath }) {
                 drawer: 'chatgpt',
               },
               {
-                video: '/card-cut.mov',
+                video: '/ramp-card-deletion.mp4',
                 videoType: 'video/mp4',
-                title: 'Cut your Cards',
+                title: 'Ramp Card Deletion',
                 year: 'Concept 2026',
                 drawer: 'cut-your-cards',
-                bg: 'url(/sunset-background.png) center/cover no-repeat',
-                cropTop: true,
               },
               {
                 image: pogoCards,
