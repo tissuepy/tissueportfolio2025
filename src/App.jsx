@@ -5,6 +5,8 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { Routes, Route, NavLink, Link, useLocation } from 'react-router-dom';
 import BlueSquareCursor from './BlueSquareCursor';
+import BottomFog from './BottomFog';
+import HikingPhotos from './HikingPhotos';
 import Home from './Home';
 import About from './About';
 import Photos from './Photos';
@@ -372,17 +374,19 @@ function App() {
       {showLoader && <LoadingScreen onComplete={handleLoaderComplete} />}
       <div className={contentReady ? 'content-visible' : 'content-hidden'}>
       <BlueSquareCursor />
+      <BottomFog />
       {/* <DotCursor /> */}
       {/* <CustomCursor /> */}{/* old red cursor — kept for reference */}
       {/* BackgroundAnimation removed */}
       <div className="site-container">
 
       {/* Page content with transition */}
-      <div className={`page-wrapper ${fadeClass}`} style={{ paddingTop: (isHomePath(currentPath) || currentPath === '/chatgpt' || currentPath === '/projects/insights-library' || currentPath === '/projects/survey-branching') ? '0' : '72px' }}>
-        {!isHomePath(currentPath) && currentPath !== '/chatgpt' && currentPath !== '/projects/insights-library' && currentPath !== '/projects/survey-branching' && <SiteNav />}
+      <div className={`page-wrapper ${fadeClass}`} style={{ paddingTop: (currentPath === '/about/hiking' || isHomePath(currentPath) || currentPath === '/chatgpt' || currentPath === '/projects/insights-library' || currentPath === '/projects/survey-branching') ? '0' : '72px' }}>
+        {!isHomePath(currentPath) && currentPath !== '/chatgpt' && currentPath !== '/projects/insights-library' && currentPath !== '/projects/survey-branching' && currentPath !== '/about/hiking' && <SiteNav />}
         <Routes location={{ pathname: isHomePath(currentPath) ? '/' : currentPath }}>
           <Route path="/" element={<Home routePath={currentPath} />} />
           <Route path="/about" element={<About />} />
+          <Route path="/about/hiking" element={<HikingPhotos />} />
           <Route path="/work/searchneu" element={<SearchNEUCaseStudy />} />
           <Route path="/work/wrap" element={<WrapCaseStudy />} />
           <Route path="/work/safehub" element={<SafehubCaseStudy />} />
@@ -403,7 +407,7 @@ function App() {
         </Routes>
       </div>
 
-      {currentPath !== '/photos' && !isHomePath(currentPath) && currentPath !== '/chatgpt' && currentPath !== '/projects/insights-library' && currentPath !== '/about' && <SiteFooter />}
+      {currentPath !== '/photos' && !isHomePath(currentPath) && currentPath !== '/chatgpt' && currentPath !== '/projects/insights-library' && currentPath !== '/about' && currentPath !== '/about/hiking' && <SiteFooter />}
       </div>{/* end site-container */}
 
       </div>

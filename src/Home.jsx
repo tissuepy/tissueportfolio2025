@@ -68,6 +68,8 @@ import square2b from './assets/square-2-2.svg';
 import square2c from './assets/square-2-3.svg';
 import square2d from './assets/square-2-4.svg';
 import iconPlayground from './assets/icon-playground.svg';
+import hike1 from './assets/hike-1.jpg';
+import hike2 from './assets/hike-2.jpg';
 import iconMoon from './assets/icon-moon.svg';
 import iconSunhigh from './assets/icon-sunhigh.svg';
 import sciencey1 from './assets/sciencey-1.svg';
@@ -559,7 +561,7 @@ function DrawerHandle({ onClose, setHoverCard }) {
 // Graphic that cycles through its images, square and every 0.8 seconds unless told otherwise. All stay
 // mounted and stacked so the swap never flashes while a file loads.
 // `white` names the light-background image(s), which alone get a light grey border.
-function AlternatingImages({ images, white, alt, interval = 800, ratio = '1 / 1', order = 0 }) {
+function AlternatingImages({ images, white, alt, interval = 800, ratio = '1 / 1', order = 0, fill = false }) {
   const [index, setIndex] = useState(0);
   const [ready, setReady] = useState(false);
   const firstRef = useRef(null);
@@ -579,11 +581,28 @@ function AlternatingImages({ images, white, alt, interval = 800, ratio = '1 / 1'
   }, []);
 
   return (
-    <div role="img" aria-label={alt} className={`pg-tile${ready ? ' pg-tile-in' : ''}`} style={{ position: 'relative', width: '100%', aspectRatio: ratio, '--pg-i': order }}>
+    <div role="img" aria-label={alt} className={`pg-tile${ready ? ' pg-tile-in' : ''}`} style={{ position: 'relative', width: '100%', aspectRatio: fill ? undefined : ratio, height: fill ? '100%' : undefined, '--pg-i': order }}>
       {images.map((src, i) => (
-        <img key={src} ref={i === 0 ? firstRef : undefined} src={src} alt="" decoding="async" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block', boxSizing: 'border-box', border: [].concat(white).includes(src) ? '1px solid #EBEBEB' : 'none', opacity: i === index ? 1 : 0 }} />
+        <img key={src} ref={i === 0 ? firstRef : undefined} src={src} alt="" decoding="async" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block', boxSizing: 'border-box', objectFit: fill ? 'cover' : undefined, border: [].concat(white).includes(src) ? '1px solid #EBEBEB' : 'none', opacity: i === index ? 1 : 0 }} />
       ))}
     </div>
+  );
+}
+
+// Two small white-framed snapshots, tilted and overlapping (Figma: Monadic 5936:5546)
+function PhotoStack({ photos, alt }) {
+  const frames = [{ left: 0, top: 1, width: 29, height: 29, rotate: -7.74 }, { left: 18, top: 2, width: 28, height: 28, rotate: 5.05 }];
+  return (
+    <span role="img" aria-label={alt} className="hobby-photos" style={{ position: 'relative', display: 'inline-block', flexShrink: 0, width: '46px', height: '31px', marginTop: '-4px', marginBottom: '-4px' }}>
+      {photos.map((src, i) => {
+        const { rotate, ...box } = frames[i];
+        return (
+          <span key={src} style={{ position: 'absolute', display: 'flex', alignItems: 'center', justifyContent: 'center', ...box }}>
+            <img src={src} alt="" style={{ flex: 'none', width: '26px', height: '26px', boxSizing: 'border-box', border: '1.5px solid #fff', borderRadius: 0, boxShadow: '0 0 0 0.2px #fff, 0 0 3.5px rgba(0,0,0,0.22)', objectFit: 'cover', objectPosition: 'center 70%', transform: `rotate(${rotate}deg)` }} />
+          </span>
+        );
+      })}
+    </span>
   );
 }
 
@@ -595,17 +614,17 @@ function PondClock({ night, onToggle }) {
   const textStyle = { fontFamily: "'TWK Lausanne', 'ABC Diatype', 'Inter', sans-serif", fontWeight: 300, fontSize: '15px', color: '#b8b8b8', userSelect: 'none' };
   return (
     <>
-      <style>{`.pond-toggle { background-color: transparent; transition: background-color 0.15s ease; } .pond-toggle:hover { background-color: #ececec; }`}</style>
+      <style>{`.pond-toggle { background-color: transparent; transition: background-color 0.15s ease; } .pond-toggle:hover { background-color: #f2f2f1; }`}</style>
       <button
         type="button"
         className="pond-toggle"
         onClick={onToggle}
         aria-label={night ? 'Switch the pond to morning' : 'Switch the pond to night'}
-        style={{ ...textStyle, position: 'absolute', left: '-4px', bottom: '-4px', boxSizing: 'border-box', border: 'none', padding: 0, margin: 0, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', width: '28px', height: '28px', borderRadius: '12px' }}
+        style={{ ...textStyle, position: 'absolute', left: '-6px', bottom: '-6px', boxSizing: 'border-box', border: 'none', padding: 0, margin: 0, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', width: '32px', height: '32px', borderRadius: '13px' }}
       >
         <span aria-hidden="true" style={{ display: 'block', width: '20px', height: '20px', backgroundColor: 'currentColor', WebkitMaskImage: `url("${icon}")`, maskImage: `url("${icon}")`, WebkitMaskSize: 'contain', maskSize: 'contain', WebkitMaskRepeat: 'no-repeat', maskRepeat: 'no-repeat', WebkitMaskPosition: 'center', maskPosition: 'center' }} />
       </button>
-      <span style={{ ...textStyle, position: 'absolute', right: 0, bottom: '0px', pointerEvents: 'none' }}>{time}</span>
+      <span style={{ ...textStyle, fontSize: '17px', position: 'absolute', right: 0, bottom: '0px', pointerEvents: 'none' }}>{time}</span>
     </>
   );
 }
@@ -727,6 +746,11 @@ function Home({ routePath }) {
   const [nyTime, setNyTime] = useState('');
   const pondRef = useRef(null);
   const [pondShown, setPondShown] = useState(false);
+  const pondTimer = useRef(null);
+  // The pond is remounted when you come back to Work, so hide it on the way out to replay the reveal
+  useEffect(() => {
+    if (activeTab !== 'work') { clearTimeout(pondTimer.current); setPondShown(false); }
+  }, [activeTab]);
   const [pondMode, setPondMode] = useState(null); // null = follow the visitor's clock, or 'morning' | 'night'
   const localHour = () => { const d = new Date(); return d.getHours() + d.getMinutes() / 60; };
   const pondNight = pondMode ? pondMode === 'night' : (localHour() >= 19.5 || localHour() < 5.5);
@@ -928,7 +952,7 @@ function Home({ routePath }) {
           transition: 'transform 0.4s cubic-bezier(0.22, 1, 0.36, 1)',
           transformOrigin: 'top center',
         }}>
-          {hoverCard.label === 'drawer-handle' ? 'DRAG DOWN TO CLOSE' : hoverCard.label === 'gartner' ? 'Summer 2027' : hoverCard.label === 'pogo' ? 'Spring 2026' : hoverCard.label === 'cisco' ? 'Summer 2026' : hoverCard.label === 'cornell1' ? 'SUNSHINE AND RAINBOWS' : hoverCard.label === 'cornell2' ? '<3' : hoverCard.label === 'miami1' ? 'MIAMI BEACH' : hoverCard.label === 'miami3' ? 'MID-BLINK' : hoverCard.label === 'card-email' ? 'COPY EMAIL' : hoverCard.label === 'card-email-copied' ? 'EMAIL COPIED' : hoverCard.label === 'card-linkedin' ? 'LINKEDIN' : hoverCard.label === 'card-x' ? 'X' : hoverCard.label === 'business-card' ? 'CLICK TO OPEN' : hoverCard.label === 'cornell' ? 'GO BIG RED' : 'Yep That\'s Me!'}
+          {hoverCard.label === 'drawer-handle' ? 'DRAG DOWN TO CLOSE' : hoverCard.label === 'gartner' ? 'Summer 2027' : hoverCard.label === 'pogo' ? 'Spring 2026' : hoverCard.label === 'cisco' ? 'Summer 2026' : hoverCard.label === 'interplay' ? 'Fall 2025 -' : hoverCard.label === 'hikes' ? 'VIEW PHOTOS' : hoverCard.label === 'cornell1' ? 'SUNSHINE AND RAINBOWS' : hoverCard.label === 'cornell2' ? '<3' : hoverCard.label === 'miami1' ? 'MIAMI BEACH' : hoverCard.label === 'miami3' ? 'MID-BLINK' : hoverCard.label === 'card-email' ? 'COPY EMAIL' : hoverCard.label === 'card-email-copied' ? 'EMAIL COPIED' : hoverCard.label === 'card-linkedin' ? 'LINKEDIN' : hoverCard.label === 'card-x' ? 'X' : hoverCard.label === 'business-card' ? 'CLICK TO OPEN' : hoverCard.label === 'cornell' ? 'GO BIG RED' : 'Yep That\'s Me!'}
         </div>,
         document.body
       )}
@@ -1093,6 +1117,10 @@ function Home({ routePath }) {
           from { opacity: 0; transform: translateY(8px); }
           to   { opacity: 1; transform: translateY(0); }
         }
+        .hobby-photos { opacity: 0; transition: opacity 0.35s ease; }
+        .hobby-name:hover + .hobby-photos, .hobby-name:focus-visible + .hobby-photos { opacity: 1; }
+        .hobby-link { color: #3a3a3a; transition: color 0.15s; }
+        .hobby-link:hover, .hobby-link:focus-visible { color: #2F7BFF; }
         .tab-content-anim {
           animation: tab-content-in 0.25s ease both;
         }
@@ -1191,7 +1219,7 @@ function Home({ routePath }) {
 
         {/* Hero text — top, left-justified */}
         <div className="home-anim-hero" style={{
-          paddingTop: activeTab === 'work' ? '130px' : '0', paddingBottom: activeTab === 'work' ? '76px' : '40px',
+          paddingTop: activeTab === 'work' ? '130px' : '0', paddingBottom: activeTab === 'work' ? '112px' : '40px',
           ...(activeTab === 'craft' ? { visibility: 'hidden', pointerEvents: 'none', position: 'absolute', width: 0, height: 0, overflow: 'hidden' } : {})
         }}>
           <div ref={tabContentRef} className="tab-content-anim" style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
@@ -1201,7 +1229,7 @@ function Home({ routePath }) {
                 <div style={{ position: 'relative', paddingBottom: '24px' }}>
                 <iframe
                   ref={pondRef}
-                  onLoad={() => { postPondMode(); setTimeout(() => setPondShown(true), 350); }}
+                  onLoad={() => { postPondMode(); pondTimer.current = setTimeout(() => setPondShown(true), 350); }}
                   src="/koi-pond.html?v=34"
                   title="Koi pond. Hover over the water and the golden koi follows your cursor."
                   loading="lazy"
@@ -1211,46 +1239,95 @@ function Home({ routePath }) {
                 </div>
                 {/* Intro paragraph */}
                 <p style={{ margin: 0, lineHeight: 1.55, fontSize: '17px', color: '#8a8a8a', fontFamily: "'TWK Lausanne', 'ABC Diatype', 'Inter', sans-serif", fontWeight: 300 }}>
-                  <span style={{ color: '#3a3a3a' }}>Nitish Gannu</span> is a <span style={{ color: '#3a3a3a' }}>design engineer</span> who blends curiosity, play, and an eye for craft to deconstruct ideas, challenge conventions, and reimagine possibilities through thoughtful, unexpected experiences.
+                  <span style={{ color: '#3a3a3a' }}>Nitish Gannu</span> is a <span style={{ color: '#3a3a3a' }}>designer</span> who cares deeply about craft, using curiosity and play to challenge conventions and make things that feel unexpected. Previously led design &amp; engineering at{' '}
+                  {[
+                    { name: 'Pogo', href: 'https://www.joinpogo.com/', key: 'pogo' },
+                    { name: 'Cisco', href: 'https://www.cisco.com/', key: 'cisco' },
+                  ].map((c, i) => (
+                    <span key={c.key}>
+                      {i > 0 && ' and '}
+                      <a
+                        href={c.href}
+                        target="_blank"
+                        rel="noreferrer"
+                        onMouseEnter={e => handleLinkEnter(e, c.key)}
+                        onMouseLeave={handleLinkLeave}
+                        onMouseMove={handleLinkMouseMove}
+                        style={{ textDecoration: 'underline', textDecorationStyle: 'dotted', textDecorationColor: '#BBBBBB', textDecorationThickness: '2px', textUnderlineOffset: '5px', color: hoverCard?.label === c.key ? '#2F7BFF' : '#3a3a3a', transition: 'color 0.15s' }}
+                      >{c.name}</a>
+                    </span>
+                  ))}.
                 </p>
               </>
             ) : (
               <>
-              <p className="new-hero-body" style={{ margin: 0, lineHeight: 1.7, fontSize: '16px', color: '#777777', fontFamily: "'TWK Lausanne', 'ABC Diatype', 'Inter', sans-serif", fontWeight: 300 }}>
-                I've always been told to dip my toes into multiple pools. This time, I'm dipping into design. I approach design by breaking down complex problems and understanding what sits underneath them. Appreciating statistics has made me naturally curious about patterns, details, and the reasons behind them. I try to bring that same rigor into the things I build.
+              <p className="new-hero-body" style={{ margin: '24px 0 0', lineHeight: 1.7, fontSize: '16px', color: '#777777', fontFamily: "'TWK Lausanne', 'ABC Diatype', 'Inter', sans-serif", fontWeight: 300 }}>
+                I care about the reasons things feel the way they do. Statistics taught me to look for the patterns underneath, and design is how I turn them into something people can feel. I want what I make to be so natural to use that you barely notice it, and thoughtful enough that you remember it anyway.
               </p>
 
+                {/* Recently on the left, Other Stuff on the right */}
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', alignItems: 'start', gap: '24px', marginTop: '40px' }}>
                 {/* Experience table */}
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 0, fontFamily: "'TWK Lausanne', 'ABC Diatype', 'Inter', sans-serif", fontWeight: 300, fontSize: '17px' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', fontFamily: "'TWK Lausanne', 'ABC Diatype', 'Inter', sans-serif", fontWeight: 300, fontSize: '17px' }}>
+                  <div style={{ color: '#b8b8b8', lineHeight: 1.55 }}>Recently</div>
                   {[
-                    { year: '2026', company: 'Pogo', role: 'Product Design Intern', href: 'https://www.joinpogo.com/', hoverKey: 'pogo' },
-                    { year: null,   company: 'Cisco', role: 'Engineering Product Manager Intern', href: 'https://www.cisco.com/', hoverKey: 'cisco' },
-                    { year: null,   company: 'Interplay Research Studio', role: 'Human Computer Interaction Research', href: 'https://interplay.infosci.cornell.edu/', hoverKey: 'interplay' },
-                  ].map((row, i, arr) => {
-                    const showYear = row.year !== null;
-                    const prevYear = i > 0 ? arr[i - 1].year : null;
+                    { company: 'Pogo', role: 'Product Design Intern', href: 'https://www.joinpogo.com/', hoverKey: 'pogo' },
+                    { company: 'Cisco', role: 'Engineering Product Manager Intern', href: 'https://www.cisco.com/', hoverKey: 'cisco' },
+                    { company: 'Interplay Research Studio', role: 'Human Computer Interaction Research', href: 'https://interplay.infosci.cornell.edu/', hoverKey: 'interplay' },
+                  ].map(row => {
                     return (
-                      <div key={row.company} style={{ display: 'grid', gridTemplateColumns: '60px 1fr 1fr', alignItems: 'baseline', paddingTop: showYear && i > 0 ? '8px' : '0', paddingBottom: '0', lineHeight: 1.9 }}>
-                        <span style={{ color: showYear ? '#2F7BFF' : 'transparent', fontSize: '15px', fontVariantNumeric: 'tabular-nums' }}>{showYear ? row.year : ''}</span>
+                      <div key={row.company} style={{ lineHeight: 1.55 }}>
+                        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
                         {row.href ? (
-                          <a
-                            href={row.href}
-                            target="_blank"
-                            rel="noreferrer"
-                            onMouseEnter={e => handleLinkEnter(e, row.hoverKey)}
-                            onMouseLeave={handleLinkLeave}
-                            onMouseMove={handleLinkMouseMove}
-                            style={{ textDecoration: 'underline', textDecorationStyle: 'dotted', textDecorationColor: '#BBBBBB', textDecorationThickness: '2px', textUnderlineOffset: '5px', color: hoverCard?.label === row.hoverKey ? '#2F7BFF' : '#3a3a3a', transition: 'color 0.15s' }}
-                          >
-                            {row.company}
-                          </a>
-                        ) : (
-                          <span style={{ color: '#3a3a3a' }}>{row.company}</span>
-                        )}
-                        <span style={{ color: '#888888' }}>{row.role}</span>
+                            <a
+                              href={row.href}
+                              target="_blank"
+                              rel="noreferrer"
+                              onMouseEnter={e => handleLinkEnter(e, row.hoverKey)}
+                              onMouseLeave={handleLinkLeave}
+                              onMouseMove={handleLinkMouseMove}
+                              style={{ textDecoration: 'underline', textDecorationStyle: 'dotted', textDecorationColor: '#BBBBBB', textDecorationThickness: '2px', textUnderlineOffset: '5px', color: hoverCard?.label === row.hoverKey ? '#2F7BFF' : '#3a3a3a', transition: 'color 0.15s' }}
+                            >
+                              {row.company}
+                            </a>
+                          ) : (
+                            <span style={{ color: '#3a3a3a' }}>{row.company}</span>
+                          )}
+                          <span style={{ color: '#888888' }}>{row.role}</span>
+                        </div>
                       </div>
                     );
                   })}
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', fontFamily: "'TWK Lausanne', 'ABC Diatype', 'Inter', sans-serif", fontWeight: 300, fontSize: '17px', lineHeight: 1.55 }}>
+                  <div style={{ color: '#b8b8b8' }}>Other Stuff</div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                  {[
+                    { name: 'Occasional Hikes', photos: [hike1, hike2], to: '/about/hiking', hoverKey: 'hikes' },
+                    { name: 'Beli-Maxxing' },
+                    { name: 'Fostering Social Wellness' },
+                  ].map(item => {
+                    return (
+                      <div key={item.name} style={{ display: 'flex', alignItems: 'center', gap: '5px', color: '#3a3a3a' }}>
+                        {item.to ? (
+                          <Link
+                            to={item.to}
+                            className="hobby-name hobby-link"
+                            onClick={handleLinkLeave}
+                            onMouseEnter={e => handleLinkEnter(e, item.hoverKey)}
+                            onMouseLeave={handleLinkLeave}
+                            onMouseMove={handleLinkMouseMove}
+                            style={{ textDecoration: 'underline', textDecorationStyle: 'dotted', textDecorationColor: '#BBBBBB', textDecorationThickness: '2px', textUnderlineOffset: '5px' }}
+                          >{item.name}</Link>
+                        ) : (
+                          <span style={{ textDecoration: 'underline', textDecorationStyle: 'dotted', textDecorationColor: '#BBBBBB', textDecorationThickness: '2px', textUnderlineOffset: '5px' }}>{item.name}</span>
+                        )}
+                        {item.photos && <PhotoStack photos={item.photos} alt={`Photos from ${item.name.toLowerCase()}`} />}
+                      </div>
+                    );
+                  })}
+                  </div>
+                </div>
                 </div>
               </>
             )}
@@ -1361,8 +1438,8 @@ function Home({ routePath }) {
         {/* Playground tab — same container width as the project list on Work */}
         {activeTab === 'craft' && (
           <>
-          <p className="tab-content-anim" style={{ margin: 0, paddingTop: '130px', paddingBottom: '40px', lineHeight: 1.55, fontSize: '17px', color: '#8a8a8a', fontFamily: "'TWK Lausanne', 'ABC Diatype', 'Inter', sans-serif", fontWeight: 300 }}>
-            If you are seeing this, that means you made it to my <span className="playground-word"><span className="playground-icon" aria-hidden="true" style={{ WebkitMaskImage: `url("${iconPlayground}")`, maskImage: `url("${iconPlayground}")` }} />playground</span>, a culmination of graphic and playful explorations that I've worked on either throughout internships or on the side. I credit some of these designs as inspired by amazing designers listed <span style={{ color: '#3a3a3a', textDecoration: 'underline', textDecorationStyle: 'dotted', textDecorationColor: '#BBBBBB', textDecorationThickness: '2px', textUnderlineOffset: '5px' }}>here</span>.
+          <p className="tab-content-anim" style={{ margin: 0, maxWidth: 'max(50%, 300px)', paddingTop: '130px', paddingBottom: '40px', lineHeight: 1.55, fontSize: '17px', color: '#8a8a8a', fontFamily: "'TWK Lausanne', 'ABC Diatype', 'Inter', sans-serif", fontWeight: 300 }}>
+            Welcome to my <span className="playground-word"><span className="playground-icon" aria-hidden="true" style={{ WebkitMaskImage: `url("${iconPlayground}")`, maskImage: `url("${iconPlayground}")` }} />playground</span>, a repository for work beyond traditional product design, I dabble in graphics and fun experiments.
           </p>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', alignItems: 'start', gap: '16px', paddingBottom: '80px' }}>
             <AlternatingImages
@@ -1402,12 +1479,12 @@ function Home({ routePath }) {
               />
             </div>
             {/* Below the video, left column: six tall designs on a 0.5s loop, spanning two rows */}
-            <div style={{ gridColumn: '1', gridRow: 'span 2' }}>
+            <div style={{ gridColumn: '1', gridRow: 'span 2', alignSelf: 'stretch' }}>
               <AlternatingImages
                 images={[pogoLong1, pogoLong2, pogoLong3, pogoLong4, pogoLong5, pogoLong6]}
                 white={[pogoLong1, pogoLong3, pogoLong5]}
                 interval={500}
-                ratio="266 / 541"
+                fill
                 order={5}
                 alt="Six tall Pogo brand designs shown one after another"
               />

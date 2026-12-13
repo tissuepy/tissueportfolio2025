@@ -6,7 +6,7 @@ import cornell1 from './assets/cornell1.JPEG';
 import cornell2 from './assets/cornell2.jpg';
 import miami1 from './assets/miami1.JPG';
 import miami3 from './assets/miami3.jpg';
-import performative from './assets/performative.JPEG';
+import florence from './assets/florence.jpg';
 
 /* ── inlined from lab/spring ──────────────────────── */
 /* ── one spring, for everything that settles ───────────────
@@ -143,7 +143,7 @@ const SHOTS = [
   { name: 'cornell2',   src: cornell2 },
   { name: 'miami1',     src: miami1 },
   { name: 'miami3',     src: miami3 },
-  { name: 'performative', src: performative },
+  { name: 'florence',   src: florence },
 ];
 
 /* ══ Carousel ═════════════════════════════════════════════
@@ -192,7 +192,7 @@ const mix = (a, b, t) => a + (b - a) * t;
    cent off the height. These are photographs with nothing at
    their top or bottom edge, and the card reading as a card
    rather than as a slat is worth the last few rows. */
-const CARD_W = 206;
+const CARD_W = 224;
 const CARD_H = 270;
 
 /* ── the frame, and it is only a frame ─────────────────────
@@ -201,10 +201,10 @@ const CARD_H = 270;
 
    476x340 is the shipping ring plus about eighteen pixels of
    margin. */
-const STAGE_W = 476;
+const STAGE_W = 500;
 const STAGE_H = 320;
 
-const ORBIT = 118;
+const ORBIT = 154;
 /* ── how much smaller the back of the ring is ──────────────
    Read as a percentage of the way to half size: 100 puts the
    card at the back at 0.5, which is where this sits. */
@@ -522,7 +522,7 @@ export function Carousel({
       </div>
     </div>
     {/* Segmented progress pills */}
-    <div style={{ display: 'flex', gap: 5, alignItems: 'center' }}>
+    <div style={{ display: 'flex', gap: 5, alignItems: 'center', marginTop: -26 }}>
       {SHOTS.map((_, i) => (
         <div
           key={i}
