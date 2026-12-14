@@ -678,8 +678,8 @@ function Home({ routePath }) {
     return () => window.removeEventListener('keydown', onKey);
   }, [drawerOpen]);
 
-  const handleProjectCursorMove = (e) => {
-    setProjectCursor({ visible: true, x: e.clientX, y: e.clientY });
+  const handleProjectCursorMove = (e, label) => {
+    setProjectCursor({ visible: true, x: e.clientX, y: e.clientY, label });
   };
   const handleProjectCursorLeave = () => {
     setProjectCursor(c => ({ ...c, visible: false }));
@@ -926,7 +926,7 @@ function Home({ routePath }) {
           letterSpacing: '0.04em',
           whiteSpace: 'nowrap',
         }}>
-          VIEW
+          {projectCursor.label}
         </div>,
         document.body
       )}
@@ -1359,24 +1359,27 @@ function Home({ routePath }) {
                 videoType: 'video/mp4',
                 title: 'Ramp Card Deletion',
                 year: 'Concept 2026',
-                drawer: 'cut-your-cards',
+                href: 'https://x.com/nitishgannu/status/2132128423715676284',
               },
               {
                 video: '/ramp-card-customization.mp4',
                 videoType: 'video/mp4',
                 title: 'Ramp Card Customization',
                 year: 'Concept 2026',
-                drawer: 'isometric-cards',
+                href: 'https://x.com/nitishgannu/status/2132490806292525484',
               },
             ].map((project) => (
               <div
                 key={project.title}
-                onClick={() => project.drawer && openDrawer(project.drawer)}
-                style={{ cursor: project.drawer ? 'none' : 'default', display: 'flex', flexDirection: 'column', gap: '16px', width: '100%' }}
+                onClick={() => {
+                  if (project.href) { handleProjectCursorLeave(); window.open(project.href, '_blank', 'noopener,noreferrer'); }
+                  else if (project.drawer) openDrawer(project.drawer);
+                }}
+                style={{ cursor: project.drawer || project.href ? 'none' : 'default', display: 'flex', flexDirection: 'column', gap: '16px', width: '100%' }}
               >
                 <div
-                  onMouseMove={project.drawer ? handleProjectCursorMove : undefined}
-                  onMouseLeave={project.drawer ? handleProjectCursorLeave : undefined}
+                  onMouseMove={project.drawer || project.href ? e => handleProjectCursorMove(e, project.href ? 'VIEW ON X' : 'VIEW') : undefined}
+                  onMouseLeave={project.drawer || project.href ? handleProjectCursorLeave : undefined}
                   style={{
                   width: '100%',
                   aspectRatio: '16 / 9',
@@ -1387,7 +1390,7 @@ function Home({ routePath }) {
                   display: 'flex',
                   alignItems: project.cropTop ? 'flex-end' : 'center',
                   justifyContent: 'center',
-                  cursor: project.drawer ? 'none' : 'default',
+                  cursor: project.drawer || project.href ? 'none' : 'default',
                 }}>
                   {project.breathingDots && <ParticlesBackground />}
                   {project.image ? (
