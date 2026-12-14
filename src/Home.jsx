@@ -99,7 +99,6 @@ import pencilSparkleIcon from './assets/pencil-sparkle-figma.svg';
 import copyFigmaIcon from './assets/copy-figma.svg';
 import arrowUpRightFigmaIcon from './assets/arrow-upright-figma.svg';
 import warpedGridBg from './assets/warped-grid-transparent-2.png';
-import pogoCards from './assets/pogo-cards-depth-4k.png';
 import { ParticlesBackground } from './ParticlesBackground';
 import { Carousel } from './Carousel';
 
@@ -1010,12 +1009,12 @@ function Home({ routePath }) {
               <div style={{ display: drawerOpen === 'isometric-cards' ? 'block' : 'none' }}>
                 <div style={{ padding: '24px 36px 64px' }}>
                   <div style={{ width: '100%', borderRadius: '24px', overflow: 'hidden' }}>
-                    <video src="/minimalist-cards.mp4" autoPlay muted loop playsInline style={{ width: '100%', display: 'block' }} />
+                    <video src="/ramp-card-customization.mp4" autoPlay muted loop playsInline style={{ width: '100%', display: 'block' }} />
                   </div>
                   <div style={{ marginTop: '32px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                    <h1 style={{ margin: 0, fontFamily: "'TWK Lausanne', 'ABC Diatype', 'Inter', sans-serif", fontWeight: 300, fontSize: '32px', color: '#1a1a1a', letterSpacing: '-0.01em' }}>Skeuomorphic Cards</h1>
-                    <p style={{ margin: 0, fontFamily: "'TWK Lausanne', 'ABC Diatype', 'Inter', sans-serif", fontWeight: 300, fontSize: '17px', color: '#8C8C8C', lineHeight: 1.6 }}>A concept exploring depth and physicality in card UI through isometric perspective and skeuomorphic interaction patterns.</p>
-                    <p style={{ margin: '8px 0 0', fontFamily: "'TWK Lausanne', 'ABC Diatype', 'Inter', sans-serif", fontWeight: 300, fontSize: '15px', color: '#999999' }}><span>Concept</span><span style={{ color: '#dddddd' }}>&nbsp;&nbsp;/&nbsp;&nbsp;</span><span>Interaction</span><span style={{ color: '#dddddd' }}>&nbsp;&nbsp;/&nbsp;&nbsp;</span><span>Skeuomorphism</span></p>
+                    <h1 style={{ margin: 0, fontFamily: "'TWK Lausanne', 'ABC Diatype', 'Inter', sans-serif", fontWeight: 300, fontSize: '32px', color: '#1a1a1a', letterSpacing: '-0.01em' }}>Ramp Card Customization</h1>
+                    <p style={{ margin: 0, fontFamily: "'TWK Lausanne', 'ABC Diatype', 'Inter', sans-serif", fontWeight: 300, fontSize: '17px', color: '#8C8C8C', lineHeight: 1.6 }}>A concept for picking and switching the look of your Ramp card.</p>
+                    <p style={{ margin: '8px 0 0', fontFamily: "'TWK Lausanne', 'ABC Diatype', 'Inter', sans-serif", fontWeight: 300, fontSize: '15px', color: '#999999' }}><span>Concept</span><span style={{ color: '#dddddd' }}>&nbsp;&nbsp;/&nbsp;&nbsp;</span><span>Interaction</span><span style={{ color: '#dddddd' }}>&nbsp;&nbsp;/&nbsp;&nbsp;</span><span>Customization</span></p>
                   </div>
                 </div>
               </div>
@@ -1363,12 +1362,11 @@ function Home({ routePath }) {
                 drawer: 'cut-your-cards',
               },
               {
-                image: pogoCards,
-                title: 'Skeuomorphic Cards',
+                video: '/ramp-card-customization.mp4',
+                videoType: 'video/mp4',
+                title: 'Ramp Card Customization',
                 year: 'Concept 2026',
                 drawer: 'isometric-cards',
-                breathingDots: true,
-                smallImage: true,
               },
             ].map((project) => (
               <div
